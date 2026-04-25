@@ -1,0 +1,6190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>교과서용 사전</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; padding: 20px; background: #f4f7f6; color: #333; }
+        .container { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header { text-align: center; margin-bottom: 25px; }
+        .header h1 { margin: 0; font-size: 1.8rem; color: #2c3e50; }
+        .header .sub-title { font-size: 0.9rem; color: #7f8c8d; margin-top: 5px; line-height: 1.4; }
+        input { width: 100%; padding: 12px; box-sizing: border-box; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; margin-bottom: 20px; }
+        .result-item { padding: 15px; border-bottom: 1px solid #eee; line-height: 1.6; }
+        
+        /* 韓国語/見出し語: 青色 + 太字 */
+        .korean { font-weight: bold; color: #0077cc; font-size: 1.2rem; margin-right: 10px; }
+        /* 日本語/意味: 黒 */
+        .japanese { font-size: 1.1rem; color: #333; }
+        .memo { display: block; font-size: 0.9rem; color: #7f8c8d; margin-top: 4px; }
+        
+        /* 強調スタイル */
+        .highlight-kr { text-decoration: underline; text-underline-offset: 3px; }
+        .highlight-jp { text-decoration: underline; font-weight: bold; text-underline-offset: 3px; }
+        
+        ruby rt { font-size: 0.6em; color: #3498db; }
+        /* 上付き数字: 灰色 */
+        sup { font-size: 0.6em; color: #95a5a6; vertical-align: super; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>교과서용 사전</h1>
+        <div class="sub-title">韓国語テキスト用簡易辞書</div>
+    </div>
+    <input type="text" id="searchInput" placeholder="単語検索..." oninput="search()">
+    <div id="results"></div>
+</div>
+
+<script>
+  const dictionary = [
+  {
+    "korean": "아이",
+    "japanese": "子供",
+    "section": "第1課",
+    "memo": "名"
+  },
+  {
+    "korean": "이",
+    "japanese": "この",
+    "section": "第1課",
+    "memo": "名"
+  },
+  {
+    "korean": "에",
+    "japanese": "～に",
+    "section": "第1課",
+    "memo": "助詞"
+  },
+  {
+    "korean": "오이",
+    "japanese": "キュウリ",
+    "section": "第1課",
+    "memo": "名"
+  },
+  {
+    "korean": "예",
+    "japanese": "はい",
+    "section": "第1課",
+    "memo": "名"
+  },
+  {
+    "korean": "여우",
+    "japanese": "キツネ",
+    "section": "第1課",
+    "memo": "名"
+  },
+  {
+    "korean": "이유",
+    "japanese": "理由",
+    "section": "第1課",
+    "memo": "名"
+  },
+  {
+    "korean": "우유",
+    "japanese": "牛乳",
+    "section": "第1課",
+    "memo": "名"
+  },
+  {
+    "korean": "여유",
+    "japanese": "余裕",
+    "section": "第1課",
+    "memo": "名"
+  },
+  {
+    "korean": "안녕하세요?",
+    "japanese": "こんにちは（お元気ですか？）",
+    "section": "第1課",
+    "memo": "表現"
+  },
+  {
+    "korean": "네",
+    "japanese": "はい（柔らかな印象）",
+    "section": "第1課",
+    "memo": ""
+  },
+  {
+    "korean": "예",
+    "japanese": "はい（フォーマルな印象）",
+    "section": "第1課",
+    "memo": ""
+  },
+  {
+    "korean": "아니요",
+    "japanese": "いいえ",
+    "section": "第1課",
+    "memo": ""
+  },
+  {
+    "korean": "아뇨",
+    "japanese": "いいえ（会話での縮約形）",
+    "section": "第1課",
+    "memo": ""
+  },
+  {
+    "korean": "처음 뵙겠습니다",
+    "japanese": "はじめまして",
+    "section": "第1課",
+    "memo": "表現"
+  },
+  {
+    "korean": "처음",
+    "japanese": "はじめ",
+    "section": "第1課",
+    "memo": "名"
+  },
+  {
+    "korean": "뵙겠습니다",
+    "japanese": "目にかかります",
+    "section": "第1課",
+    "memo": "表現"
+  },
+  {
+    "korean": "잘 부탁합니다",
+    "japanese": "よろしくお願いします",
+    "section": "第1課",
+    "memo": "表現"
+  },
+  {
+    "korean": "반갑습니다",
+    "japanese": "お会いできてうれしいです",
+    "section": "第1課",
+    "memo": "表現"
+  },
+  {
+    "korean": "반가워요",
+    "japanese": "お会いできてうれしいです（打ち解けた形）",
+    "section": "第1課",
+    "memo": "表現"
+  },
+  {
+    "korean": "제 이름은 ...입니다",
+    "japanese": "私の名前は...です",
+    "section": "第1課",
+    "memo": "表現"
+  },
+  {
+    "korean": "저는 ...입니다",
+    "japanese": "私は...です",
+    "section": "第1課",
+    "memo": "表現"
+  },
+  {
+    "korean": "우리",
+    "japanese": "私たち",
+    "section": "第2課",
+    "memo": "名"
+  },
+  {
+    "korean": "나",
+    "japanese": "わたし（ぼく、おれ）",
+    "section": "第2課",
+    "memo": "名"
+  },
+  {
+    "korean": "너",
+    "japanese": "あなた（きみ、おまえ）",
+    "section": "第2課",
+    "memo": "名"
+  },
+  {
+    "korean": "누나",
+    "japanese": "（弟から見た）姉",
+    "section": "第2, 5課",
+    "memo": "名"
+  },
+  {
+    "korean": "어머니",
+    "japanese": "母",
+    "section": "第2, 5課",
+    "memo": "名"
+  },
+  {
+    "korean": "나라",
+    "japanese": "国",
+    "section": "第2課",
+    "memo": "名"
+  },
+  {
+    "korean": "미래",
+    "japanese": "未来",
+    "section": "第2課",
+    "memo": "名"
+  },
+  {
+    "korean": "버스",
+    "japanese": "バス",
+    "section": "第2, 11課",
+    "memo": "名"
+  },
+  {
+    "korean": "자리",
+    "japanese": "席",
+    "section": "第2, 18課",
+    "memo": "名"
+  },
+  {
+    "korean": "가사",
+    "japanese": "歌詞",
+    "section": "第2課",
+    "memo": "名"
+  },
+  {
+    "korean": "도서",
+    "japanese": "図書",
+    "section": "第2課",
+    "memo": "名"
+  },
+  {
+    "korean": "여기",
+    "japanese": "ここ",
+    "section": "第2, 6, 22課",
+    "memo": "名"
+  },
+  {
+    "korean": "거기",
+    "japanese": "そこ",
+    "section": "第2, 6課",
+    "memo": "名"
+  },
+  {
+    "korean": "저기",
+    "japanese": "あそこ",
+    "section": "第2, 6課",
+    "memo": "名"
+  },
+  {
+    "korean": "가구",
+    "japanese": "家具",
+    "section": "第2課",
+    "memo": "名"
+  },
+  {
+    "korean": "부부",
+    "japanese": "夫婦",
+    "section": "第2課",
+    "memo": "名"
+  },
+  {
+    "korean": "고기",
+    "japanese": "肉",
+    "section": "第2課",
+    "memo": "名"
+  },
+  {
+    "korean": "자주",
+    "japanese": "よく、頻繁に",
+    "section": "第2課",
+    "memo": "副"
+  },
+  {
+    "korean": "기다리다",
+    "japanese": "待つ",
+    "section": "第2, 11, 17, 20課",
+    "memo": "動"
+  },
+  {
+    "korean": "여보세요",
+    "japanese": "もしもし",
+    "section": "第2課",
+    "memo": "表現"
+  },
+  {
+    "korean": "아버지",
+    "japanese": "父",
+    "section": "第2, 5, 6課",
+    "memo": "名"
+  },
+  {
+    "korean": "두부",
+    "japanese": "豆腐",
+    "section": "第2課",
+    "memo": "名"
+  },
+  {
+    "korean": "이거",
+    "japanese": "これ",
+    "section": "第2課",
+    "memo": "名"
+  },
+  {
+    "korean": "하나",
+    "japanese": "ひとつ",
+    "section": "第2課",
+    "memo": "名"
+  },
+  {
+    "korean": "어디",
+    "japanese": "どこ",
+    "section": "第2, 7課",
+    "memo": "名"
+  },
+  {
+    "korean": "누구",
+    "japanese": "誰",
+    "section": "第2課",
+    "memo": "名"
+  },
+  {
+    "korean": "여자",
+    "japanese": "女",
+    "section": "第2課",
+    "memo": "名"
+  },
+  {
+    "korean": "어서 오세요",
+    "japanese": "いらっしゃいませ／どうぞお入りください",
+    "section": "第2課",
+    "memo": "表現"
+  },
+  {
+    "korean": "여기요",
+    "japanese": "すみません（呼びかけ）／これです",
+    "section": "第2課",
+    "memo": "表現"
+  },
+  {
+    "korean": "저기요",
+    "japanese": "あの、すみません（呼び止め）",
+    "section": "第2課",
+    "memo": "表現"
+  },
+  {
+    "korean": "안녕히 가세요",
+    "japanese": "さようなら（去る人に対して）",
+    "section": "第2課",
+    "memo": "表現"
+  },
+  {
+    "korean": "안녕히 계세요",
+    "japanese": "さようなら（残る人に対して）",
+    "section": "第2課",
+    "memo": "表現"
+  },
+  {
+    "korean": "감사합니다",
+    "japanese": "ありがとうございます",
+    "section": "第2課",
+    "memo": "表現"
+  },
+  {
+    "korean": "고맙습니다",
+    "japanese": "ありがとうございます",
+    "section": "第2課",
+    "memo": "表現"
+  },
+  {
+    "korean": "고마워요",
+    "japanese": "ありがとう（親しみのある形）",
+    "section": "第2課",
+    "memo": "表現"
+  },
+  {
+    "korean": "또 오세요",
+    "japanese": "また来てください",
+    "section": "第2課",
+    "memo": "表現"
+  },
+  {
+    "korean": "이거 하나 주세요",
+    "japanese": "これ一つください",
+    "section": "第2課",
+    "memo": "表現"
+  },
+  {
+    "korean": "커피",
+    "japanese": "コーヒー",
+    "section": "第3, 9課",
+    "memo": "名"
+  },
+  {
+    "korean": "스포츠",
+    "japanese": "スポーツ",
+    "section": "第3課",
+    "memo": "名"
+  },
+  {
+    "korean": "하루",
+    "japanese": "いちにち",
+    "section": "第3課",
+    "memo": "名"
+  },
+  {
+    "korean": "타요",
+    "japanese": "乗ります",
+    "section": "第3課",
+    "memo": "動活用"
+  },
+  {
+    "korean": "비싸요",
+    "japanese": "（値段が）高いです",
+    "section": "第3課",
+    "memo": "形活用"
+  },
+  {
+    "korean": "그때",
+    "japanese": "その時",
+    "section": "第3課",
+    "memo": "名"
+  },
+  {
+    "korean": "바빠요",
+    "japanese": "忙しいです",
+    "section": "第3課",
+    "memo": "形活用"
+  },
+  {
+    "korean": "찌개",
+    "japanese": "チゲ",
+    "section": "第3課",
+    "memo": "名"
+  },
+  {
+    "korean": "아까",
+    "japanese": "さっき",
+    "section": "第3課",
+    "memo": "副"
+  },
+  {
+    "korean": "과자",
+    "japanese": "菓子",
+    "section": "第3課",
+    "memo": "名"
+  },
+  {
+    "korean": "왜요?",
+    "japanese": "なぜですか？",
+    "section": "第3課",
+    "memo": "表現"
+  },
+  {
+    "korean": "회사",
+    "japanese": "会社",
+    "section": "第3, 7, 22課",
+    "memo": "名"
+  },
+  {
+    "korean": "의자",
+    "japanese": "椅子",
+    "section": "第3課",
+    "memo": "名"
+  },
+  {
+    "korean": "뭐",
+    "japanese": "なに",
+    "section": "第3課",
+    "memo": "名"
+  },
+  {
+    "korean": "스웨터",
+    "japanese": "セーター",
+    "section": "第3課",
+    "memo": "名"
+  },
+  {
+    "korean": "뒤",
+    "japanese": "後ろ",
+    "section": "第3, 7課",
+    "memo": "名"
+  },
+  {
+    "korean": "예의",
+    "japanese": "礼儀",
+    "section": "第3課",
+    "memo": "名"
+  },
+  {
+    "korean": "나의 하루",
+    "japanese": "私の一日",
+    "section": "第3課",
+    "memo": "表現"
+  },
+  {
+    "korean": "알겠습니까?",
+    "japanese": "わかりましたか？",
+    "section": "第3課",
+    "memo": "表現"
+  },
+  {
+    "korean": "알겠습니다",
+    "japanese": "わかりました",
+    "section": "第3課",
+    "memo": "表現"
+  },
+  {
+    "korean": "알다",
+    "japanese": "知る、わかる",
+    "section": "第3, 8, 16, 21課",
+    "memo": "動"
+  },
+  {
+    "korean": "잘 모르겠습니다",
+    "japanese": "よくわかりません",
+    "section": "第3課",
+    "memo": "表現"
+  },
+  {
+    "korean": "모르다",
+    "japanese": "わからない、知らない",
+    "section": "第3, 15, 16, 17課",
+    "memo": "動"
+  },
+  {
+    "korean": "잘 듣고 따라 하세요",
+    "japanese": "よく聞いて真似してください",
+    "section": "第3課",
+    "memo": "表現"
+  },
+  {
+    "korean": "잘했어요!",
+    "japanese": "よくできました！",
+    "section": "第3課",
+    "memo": "表現"
+  },
+  {
+    "korean": "또 만나요",
+    "japanese": "また会いましょう",
+    "section": "第3課",
+    "memo": "表現"
+  },
+  {
+    "korean": "안녕?",
+    "japanese": "元気？",
+    "section": "第3課",
+    "memo": "表現"
+  },
+  {
+    "korean": "안녕!",
+    "japanese": "元気でね、バイバイ！",
+    "section": "第3課",
+    "memo": "表現"
+  },
+  {
+    "korean": "안녕",
+    "japanese": "元気？／バイバイ",
+    "section": "第4課",
+    "memo": "表現"
+  },
+  {
+    "korean": "일본",
+    "japanese": "日本",
+    "section": "第4, 6, 7, 8, 11課",
+    "memo": "名"
+  },
+  {
+    "korean": "마음",
+    "japanese": "心、気持ち",
+    "section": "第4, 6課",
+    "memo": "名"
+  },
+  {
+    "korean": "얼마",
+    "japanese": "いくら",
+    "section": "第4課",
+    "memo": "名"
+  },
+  {
+    "korean": "옷",
+    "japanese": "服",
+    "section": "第4,17課",
+    "memo": "名"
+  },
+  {
+    "korean": "밥",
+    "japanese": "ご飯",
+    "section": "第4課",
+    "memo": "名"
+  },
+  {
+    "korean": "밖",
+    "japanese": "外",
+    "section": "第4, 7課",
+    "memo": "名"
+  },
+  {
+    "korean": "한국",
+    "japanese": "韓国",
+    "section": "第4, 6, 8, 11, 12課",
+    "memo": "名"
+  },
+  {
+    "korean": "약속",
+    "japanese": "約束",
+    "section": "第4, 7課",
+    "memo": "名"
+  },
+  {
+    "korean": "받침",
+    "japanese": "パッチム",
+    "section": "第4課",
+    "memo": "名"
+  },
+  {
+    "korean": "계산",
+    "japanese": "計算",
+    "section": "第4課",
+    "memo": "名"
+  },
+  {
+    "korean": "미국",
+    "japanese": "アメリカ",
+    "section": "第4課",
+    "memo": "名"
+  },
+  {
+    "korean": "음악",
+    "japanese": "音楽",
+    "section": "第4課",
+    "memo": "名"
+  },
+  {
+    "korean": "한국어",
+    "japanese": "韓国語",
+    "section": "第4課",
+    "memo": "名"
+  },
+  {
+    "korean": "고양이",
+    "japanese": "猫",
+    "section": "第4課",
+    "memo": "名"
+  },
+  {
+    "korean": "영어",
+    "japanese": "英語",
+    "section": "第4課",
+    "memo": "名"
+  },
+  {
+    "korean": "일본어",
+    "japanese": "日本語",
+    "section": "第4課",
+    "memo": "名"
+  },
+  {
+    "korean": "같아요",
+    "japanese": "同じです",
+    "section": "第4課",
+    "memo": "形活用"
+  },
+  {
+    "korean": "있어요",
+    "japanese": "あります、います",
+    "section": "第4課",
+    "memo": "存活用"
+  },
+  {
+    "korean": "높아요",
+    "japanese": "高いです",
+    "section": "第4課",
+    "memo": "形活用"
+  },
+  {
+    "korean": "알아요",
+    "japanese": "知っています",
+    "section": "第4課",
+    "memo": "形活用"
+  },
+  {
+    "korean": "앉다",
+    "japanese": "座る",
+    "section": "第4, 13, 18課",
+    "memo": "動"
+  },
+  {
+    "korean": "넓다",
+    "japanese": "広い",
+    "section": "第4課",
+    "memo": "形"
+  },
+  {
+    "korean": "없다",
+    "japanese": "ない、いない",
+    "section": "第4, 16, 17課",
+    "memo": "存"
+  },
+  {
+    "korean": "읽다",
+    "japanese": "読む",
+    "section": "第4, 8, 11, 12, 14, 16, 17, 18, 20課",
+    "memo": "動"
+  },
+  {
+    "korean": "젊다",
+    "japanese": "若い",
+    "section": "第4, 16課",
+    "memo": "形"
+  },
+  {
+    "korean": "않다",
+    "japanese": "～しない（否定）",
+    "section": "第4課",
+    "memo": "補助動詞"
+  },
+  {
+    "korean": "잃다",
+    "japanese": "なくす",
+    "section": "第4課",
+    "memo": "動"
+  },
+  {
+    "korean": "밟다",
+    "japanese": "踏む",
+    "section": "第4課",
+    "memo": "動"
+  },
+  {
+    "korean": "읽어요",
+    "japanese": "読みます",
+    "section": "第4課",
+    "memo": "動活用"
+  },
+  {
+    "korean": "밝아요",
+    "japanese": "明るいです",
+    "section": "第4課",
+    "memo": "形活用"
+  },
+  {
+    "korean": "앉아요",
+    "japanese": "座ります",
+    "section": "第4課",
+    "memo": "動活用"
+  },
+  {
+    "korean": "죄송합니다",
+    "japanese": "申し訳ありません",
+    "section": "第4課",
+    "memo": "表現"
+  },
+  {
+    "korean": "미안합니다",
+    "japanese": "ごめんなさい",
+    "section": "第4課",
+    "memo": "表現"
+  },
+  {
+    "korean": "미안해요",
+    "japanese": "ごめんね",
+    "section": "第4課",
+    "memo": "表現"
+  },
+  {
+    "korean": "축하해요",
+    "japanese": "おめでとうございます",
+    "section": "第4課",
+    "memo": "表現"
+  },
+  {
+    "korean": "생일 축하해요",
+    "japanese": "誕生日おめでとうございます",
+    "section": "第4課",
+    "memo": "表現"
+  },
+  {
+    "korean": "오랜만이에요",
+    "japanese": "お久しぶりです",
+    "section": "第4課",
+    "memo": "表現"
+  },
+  {
+    "korean": "잘 지냈어요?",
+    "japanese": "お元気でしたか？",
+    "section": "第4課",
+    "memo": "表現"
+  },
+  {
+    "korean": "맛있게 드세요",
+    "japanese": "おいしく召し上がってください",
+    "section": "第4課",
+    "memo": "表現"
+  },
+  {
+    "korean": "잘 먹겠습니다",
+    "japanese": "いただきます",
+    "section": "第4課",
+    "memo": "表現"
+  },
+  {
+    "korean": "잘 먹었습니다",
+    "japanese": "ごちそうさまでした",
+    "section": "第4課",
+    "memo": "表現"
+  },
+  {
+    "korean": "씨",
+    "japanese": "～さん",
+    "section": "第4課",
+    "memo": "名"
+  },
+  {
+    "korean": "오늘",
+    "japanese": "今日",
+    "section": "第4, 7課",
+    "memo": "名"
+  },
+  {
+    "korean": "생일",
+    "japanese": "誕生日",
+    "section": "第4, 7課",
+    "memo": "名"
+  },
+  {
+    "korean": "선물",
+    "japanese": "プレゼント",
+    "section": "第4, 14, 17課",
+    "memo": "名"
+  },
+  {
+    "korean": "와!",
+    "japanese": "わあ！",
+    "section": "第4課",
+    "memo": "感"
+  },
+  {
+    "korean": "군마",
+    "japanese": "群馬",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "삿포로",
+    "japanese": "札幌",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "오사카",
+    "japanese": "大阪",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "큐슈",
+    "japanese": "九州",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "레이코",
+    "japanese": "令子",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "티켓",
+    "japanese": "チケット",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "센터",
+    "japanese": "センター",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "트윈",
+    "japanese": "ツイン",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "드라이어",
+    "japanese": "ドライヤー",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "가나자와",
+    "japanese": "金沢",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "지바",
+    "japanese": "千葉",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "홋카이도",
+    "japanese": "北海道",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "도쿄",
+    "japanese": "東京",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "센다이",
+    "japanese": "仙台",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "아이치",
+    "japanese": "愛知",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "입국",
+    "japanese": "入国",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "숙제",
+    "japanese": "宿題",
+    "section": "第5, 7課",
+    "memo": "名"
+  },
+  {
+    "korean": "젓가락",
+    "japanese": "箸",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "있다",
+    "japanese": "ある、いる",
+    "section": "第5, 17課",
+    "memo": "存"
+  },
+  {
+    "korean": "학번",
+    "japanese": "入学年度（学番）",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "축하해요",
+    "japanese": "おめでとうございます",
+    "section": "第5課",
+    "memo": "表現"
+  },
+  {
+    "korean": "못해요",
+    "japanese": "できません",
+    "section": "第5課",
+    "memo": "表現"
+  },
+  {
+    "korean": "좋다",
+    "japanese": "良い",
+    "section": "第5, 11, 17, 21課",
+    "memo": "形"
+  },
+  {
+    "korean": "입학",
+    "japanese": "入学",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "그렇다",
+    "japanese": "そうだ",
+    "section": "第5課",
+    "memo": "形"
+  },
+  {
+    "korean": "약하다",
+    "japanese": "弱い",
+    "section": "第5課",
+    "memo": "形"
+  },
+  {
+    "korean": "많다",
+    "japanese": "多い",
+    "section": "第5, 12, 16, 19課",
+    "memo": "形"
+  },
+  {
+    "korean": "백화점",
+    "japanese": "デパート",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "전화",
+    "japanese": "電話",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "남학생",
+    "japanese": "男子学生",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "성함",
+    "japanese": "お名前",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "결혼",
+    "japanese": "結婚",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "좋아요",
+    "japanese": "良いです",
+    "section": "第5課",
+    "memo": "形活用"
+  },
+  {
+    "korean": "많이",
+    "japanese": "たくさん",
+    "section": "第5, 12課",
+    "memo": "副"
+  },
+  {
+    "korean": "은행",
+    "japanese": "銀行",
+    "section": "第5, 7, 19課",
+    "memo": "名"
+  },
+  {
+    "korean": "번호",
+    "japanese": "番号",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "올해",
+    "japanese": "今年",
+    "section": "第5, 22課",
+    "memo": "名"
+  },
+  {
+    "korean": "괜찮아요",
+    "japanese": "大丈夫です",
+    "section": "第5課",
+    "memo": "形活用"
+  },
+  {
+    "korean": "싫어요",
+    "japanese": "嫌です",
+    "section": "第5課",
+    "memo": "形活用"
+  },
+  {
+    "korean": "학년",
+    "japanese": "学年",
+    "section": "第5, 10課",
+    "memo": "名"
+  },
+  {
+    "korean": "거짓말",
+    "japanese": "嘘",
+    "section": "第5, 6, 22課",
+    "memo": "名"
+  },
+  {
+    "korean": "입니다",
+    "japanese": "～です",
+    "section": "第5課",
+    "memo": ""
+  },
+  {
+    "korean": "작년",
+    "japanese": "去年",
+    "section": "第5, 22課",
+    "memo": "名"
+  },
+  {
+    "korean": "박물관",
+    "japanese": "博物館",
+    "section": "第5, 13課",
+    "memo": "名"
+  },
+  {
+    "korean": "있는데",
+    "japanese": "いるけれど",
+    "section": "第5課",
+    "memo": ""
+  },
+  {
+    "korean": "입문",
+    "japanese": "入門",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "꽃말",
+    "japanese": "花言葉",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "괜찮아요?",
+    "japanese": "大丈夫ですか？",
+    "section": "第5課",
+    "memo": "表現"
+  },
+  {
+    "korean": "밥 먹었어요?",
+    "japanese": "ごはん、食べましたか？",
+    "section": "第5課",
+    "memo": "表現"
+  },
+  {
+    "korean": "먹었어요",
+    "japanese": "食べました",
+    "section": "第5課",
+    "memo": "表現"
+  },
+  {
+    "korean": "안 먹었어요",
+    "japanese": "食べていません",
+    "section": "第5課",
+    "memo": "表現"
+  },
+  {
+    "korean": "맛있어요",
+    "japanese": "美味しいです",
+    "section": "第5課",
+    "memo": "表現"
+  },
+  {
+    "korean": "수고하셨습니다",
+    "japanese": "お疲れ様でした",
+    "section": "第5課",
+    "memo": "表現"
+  },
+  {
+    "korean": "오빠",
+    "japanese": "兄（妹から）",
+    "section": "第5, 7, 22課",
+    "memo": "名"
+  },
+  {
+    "korean": "언니",
+    "japanese": "姉（妹から）",
+    "section": "第5, 7, 22課",
+    "memo": "名"
+  },
+  {
+    "korean": "형",
+    "japanese": "兄（弟から）",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "여동생",
+    "japanese": "妹",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "남동생",
+    "japanese": "弟",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "동생",
+    "japanese": "年下の兄弟",
+    "section": "第5課",
+    "memo": "名"
+  },
+  {
+    "korean": "친구",
+    "japanese": "友達",
+    "section": "第6, 9, 12, 17, 19課",
+    "memo": "名"
+  },
+  {
+    "korean": "책",
+    "japanese": "本",
+    "section": "第6, 14課",
+    "memo": "名"
+  },
+  {
+    "korean": "선배",
+    "japanese": "先輩",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "정말",
+    "japanese": "本当",
+    "section": "第6, 12課",
+    "memo": "名"
+  },
+  {
+    "korean": "학생",
+    "japanese": "学生",
+    "section": "第6, 16, 17課",
+    "memo": "名"
+  },
+  {
+    "korean": "후배",
+    "japanese": "後輩",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "유학생",
+    "japanese": "留学生",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "은",
+    "japanese": "～は",
+    "section": "第6課",
+    "memo": "助"
+  },
+  {
+    "korean": "는",
+    "japanese": "～は",
+    "section": "第6課",
+    "memo": "助"
+  },
+  {
+    "korean": "이름",
+    "japanese": "名前",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "하고",
+    "japanese": "～と",
+    "section": "第6課",
+    "memo": "助"
+  },
+  {
+    "korean": "도",
+    "japanese": "～も",
+    "section": "第6課",
+    "memo": "助"
+  },
+  {
+    "korean": "이 사람",
+    "japanese": "この人",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "그 친구",
+    "japanese": "その友達",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "저 책",
+    "japanese": "あの本",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "어느 나라",
+    "japanese": "どの国",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "이",
+    "japanese": "この",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "그",
+    "japanese": "その",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "저",
+    "japanese": "あの, 私",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "어느",
+    "japanese": "どの",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "사사키 씨",
+    "japanese": "佐々木さん",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "집",
+    "japanese": "家",
+    "section": "第6, 11, 17課",
+    "memo": "名"
+  },
+  {
+    "korean": "지하철",
+    "japanese": "地下鉄",
+    "section": "第6, 11課",
+    "memo": "名"
+  },
+  {
+    "korean": "회사원",
+    "japanese": "会社員",
+    "section": "第6, 18課",
+    "memo": "名"
+  },
+  {
+    "korean": "교과서",
+    "japanese": "教科書",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "대학생",
+    "japanese": "大学生",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "하나",
+    "japanese": "ひとつ",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "선생님",
+    "japanese": "先生",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "학생 식당",
+    "japanese": "学食",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "안녕하세요?",
+    "japanese": "こんにちは",
+    "section": "第6課",
+    "memo": "表現"
+  },
+  {
+    "korean": "제 이름",
+    "japanese": "私の名前",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "네",
+    "japanese": "はい",
+    "section": "第6課",
+    "memo": ""
+  },
+  {
+    "korean": "한국 사람",
+    "japanese": "韓国人",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "아니요",
+    "japanese": "いいえ",
+    "section": "第6課",
+    "memo": "表現"
+  },
+  {
+    "korean": "일본 사람",
+    "japanese": "日本人",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "그래요",
+    "japanese": "そうです",
+    "section": "第6課",
+    "memo": "表現"
+  },
+  {
+    "korean": "서울 사람",
+    "japanese": "ソウルの人",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "부산 사람",
+    "japanese": "釜山の人",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "도쿄 사람",
+    "japanese": "東京の人",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "오사카 사람",
+    "japanese": "大阪の人",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "누구",
+    "japanese": "誰",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "사사키 씨 것",
+    "japanese": "佐々木さんの物",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "자전거",
+    "japanese": "自転車",
+    "section": "第6, 11課",
+    "memo": "名"
+  },
+  {
+    "korean": "어느 나라 사람",
+    "japanese": "どの国の人",
+    "section": "第6課",
+    "memo": "名"
+  },
+  {
+    "korean": "가，이",
+    "japanese": "～が",
+    "section": "第7課",
+    "memo": "助"
+  },
+  {
+    "korean": "제가",
+    "japanese": "私が",
+    "section": "第7課",
+    "memo": ""
+  },
+  {
+    "korean": "누가",
+    "japanese": "誰が",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "  -가 아니에요 / -이 아니에요",
+    "japanese": " ～ではありません",
+    "section": "第7課",
+    "memo": "表現"
+  },
+  {
+    "korean": "앞",
+    "japanese": "前",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "옆",
+    "japanese": "横",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "위",
+    "japanese": "上",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "아래",
+    "japanese": "下",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "밑",
+    "japanese": "下、底",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "안",
+    "japanese": "中、内",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "속",
+    "japanese": "中、内部",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "사이",
+    "japanese": "間",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "오른쪽",
+    "japanese": "右",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "왼쪽",
+    "japanese": "左",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "이것",
+    "japanese": "これ",
+    "section": "第6, 7, 22課",
+    "memo": "名"
+  },
+  {
+    "korean": "이거",
+    "japanese": "これ（口語）",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "그것",
+    "japanese": "それ",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "그거",
+    "japanese": "それ（口語）",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "저것",
+    "japanese": "あれ",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "저거",
+    "japanese": "あれ（口語）",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "어느 것",
+    "japanese": "どれ",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "어느 거",
+    "japanese": "どれ（口語）",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "수업",
+    "japanese": "授業",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "시간",
+    "japanese": "時間",
+    "section": "第7, 9, 16課",
+    "memo": "名"
+  },
+  {
+    "korean": "일본어",
+    "japanese": "日本語",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "에",
+    "japanese": "～に",
+    "section": "第7課",
+    "memo": "助"
+  },
+  {
+    "korean": "한 시",
+    "japanese": "1時",
+    "section": "第7課",
+    "memo": ""
+  },
+  {
+    "korean": "있어요",
+    "japanese": "あります",
+    "section": "第7課",
+    "memo": ""
+  },
+  {
+    "korean": "없어요",
+    "japanese": "ありません",
+    "section": "第7課",
+    "memo": ""
+  },
+  {
+    "korean": "오전",
+    "japanese": "午前",
+    "section": "第7, 9課",
+    "memo": "名"
+  },
+  {
+    "korean": "해외",
+    "japanese": "海外",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "아침",
+    "japanese": "朝",
+    "section": "第7, 9課",
+    "memo": "名"
+  },
+  {
+    "korean": "입구",
+    "japanese": "入口",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "카페",
+    "japanese": "カフェ",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "역",
+    "japanese": "駅",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "역 앞",
+    "japanese": "駅前",
+    "section": "第7課",
+    "memo": ""
+  },
+  {
+    "korean": "다나카 씨",
+    "japanese": "田中さん",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "주말",
+    "japanese": "週末",
+    "section": "第7, 10課",
+    "memo": "名"
+  },
+  {
+    "korean": "근처",
+    "japanese": "近く、近所",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "편의점",
+    "japanese": "コンビニ",
+    "section": "第7, 19課",
+    "memo": "名"
+  },
+  {
+    "korean": "이것이 (이게)",
+    "japanese": "これが",
+    "section": "第7課",
+    "memo": ""
+  },
+  {
+    "korean": "그것이 (그게)",
+    "japanese": "それが",
+    "section": "第7課",
+    "memo": ""
+  },
+  {
+    "korean": "저것이 (저게)",
+    "japanese": "あれが",
+    "section": "第7課",
+    "memo": ""
+  },
+  {
+    "korean": "어느 것이 (어느 게)",
+    "japanese": "どれが",
+    "section": "第7課",
+    "memo": ""
+  },
+  {
+    "korean": "이것은 (이건)",
+    "japanese": "これは",
+    "section": "第7課",
+    "memo": ""
+  },
+  {
+    "korean": "그것은 (그건)",
+    "japanese": "それは",
+    "section": "第7課",
+    "memo": ""
+  },
+  {
+    "korean": "저것은 (저건)",
+    "japanese": "あれは",
+    "section": "第7課",
+    "memo": ""
+  },
+  {
+    "korean": "지금",
+    "japanese": "今",
+    "section": "第7課",
+    "memo": "名・副"
+  },
+  {
+    "korean": "이름이 뭐예요?",
+    "japanese": "お名前は何ですか？",
+    "section": "第7課",
+    "memo": "表現"
+  },
+  {
+    "korean": "학교",
+    "japanese": "学校",
+    "section": "第7, 8, 11課",
+    "memo": "名"
+  },
+  {
+    "korean": "고마워요",
+    "japanese": "ありがとう",
+    "section": "第7課",
+    "memo": "表現"
+  },
+  {
+    "korean": "여보세요?",
+    "japanese": "もしもし",
+    "section": "第7課",
+    "memo": "表現"
+  },
+  {
+    "korean": "오쿠보 역",
+    "japanese": "大久保駅",
+    "section": "第7課",
+    "memo": ""
+  },
+  {
+    "korean": "교사",
+    "japanese": "教師",
+    "section": "第7, 18課",
+    "memo": "名"
+  },
+  {
+    "korean": "공무원",
+    "japanese": "公務員",
+    "section": "第7, 18課",
+    "memo": "名"
+  },
+  {
+    "korean": "의사",
+    "japanese": "医師",
+    "section": "第7, 18課",
+    "memo": "名"
+  },
+  {
+    "korean": "책상",
+    "japanese": "机",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "교실",
+    "japanese": "教室",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "사무실",
+    "japanese": "事務室",
+    "section": "第7, 19課",
+    "memo": "名"
+  },
+  {
+    "korean": "우체국",
+    "japanese": "郵便局",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "식당",
+    "japanese": "食堂",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "가방",
+    "japanese": "カバン",
+    "section": "第7, 13課",
+    "memo": "名"
+  },
+  {
+    "korean": "정말이에요",
+    "japanese": "本当です",
+    "section": "第7課",
+    "memo": "表現"
+  },
+  {
+    "korean": "방",
+    "japanese": "部屋",
+    "section": "第7, 13課",
+    "memo": "名"
+  },
+  {
+    "korean": "휴대폰",
+    "japanese": "携帯電話",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "모자",
+    "japanese": "帽子",
+    "section": "第7課",
+    "memo": "名"
+  },
+  {
+    "korean": "하다",
+    "japanese": "する",
+    "section": "第8, 18課",
+    "memo": "動"
+  },
+  {
+    "korean": "만들다",
+    "japanese": "作る",
+    "section": "第8, 11, 16, 17, 18, 19, 20, 21, 22課",
+    "memo": "動"
+  },
+  {
+    "korean": "먹다",
+    "japanese": "食べる",
+    "section": "第8, 11, 14, 18, 19, 20課",
+    "memo": "動"
+  },
+  {
+    "korean": "에서",
+    "japanese": "～で",
+    "section": "第8課",
+    "memo": "助"
+  },
+  {
+    "korean": "호텔",
+    "japanese": "ホテル",
+    "section": "第8課",
+    "memo": "名"
+  },
+  {
+    "korean": "어디서",
+    "japanese": "どこで",
+    "section": "第8課",
+    "memo": ""
+  },
+  {
+    "korean": "여기서",
+    "japanese": "ここで",
+    "section": "第8課",
+    "memo": ""
+  },
+  {
+    "korean": "거기서",
+    "japanese": "そこで",
+    "section": "第8課",
+    "memo": ""
+  },
+  {
+    "korean": "저기서",
+    "japanese": "あそこで",
+    "section": "第8課",
+    "memo": ""
+  },
+  {
+    "korean": "마시다",
+    "japanese": "飲む",
+    "section": "第8, 11, 18課",
+    "memo": "動"
+  },
+  {
+    "korean": "오다",
+    "japanese": "来る",
+    "section": "第8, 12, 14, 17, 21課",
+    "memo": "動"
+  },
+  {
+    "korean": "가다",
+    "japanese": "行く",
+    "section": "第8, 11, 14, 18, 19, 20, 21, 22課",
+    "memo": "動"
+  },
+  {
+    "korean": "놀다",
+    "japanese": "遊ぶ",
+    "section": "第8, 12, 18, 19課",
+    "memo": "動"
+  },
+  {
+    "korean": "공부하다",
+    "japanese": "勉強する",
+    "section": "第8, 16課",
+    "memo": "動"
+  },
+  {
+    "korean": "만나다",
+    "japanese": "会う",
+    "section": "第8, 12, 17, 18, 19課",
+    "memo": "動"
+  },
+  {
+    "korean": "사다",
+    "japanese": "買う",
+    "section": "第8, 11, 17, 18課",
+    "memo": "動"
+  },
+  {
+    "korean": "무엇",
+    "japanese": "何",
+    "section": "第8, 11課",
+    "memo": "名"
+  },
+  {
+    "korean": "댄스",
+    "japanese": "ダンス",
+    "section": "第8課",
+    "memo": "名"
+  },
+  {
+    "korean": "좋아하다",
+    "japanese": "好きだ",
+    "section": "第8課",
+    "memo": "動"
+  },
+  {
+    "korean": "싫어하다",
+    "japanese": "嫌いだ",
+    "section": "第8課",
+    "memo": "動"
+  },
+  {
+    "korean": "지 않다",
+    "japanese": "～しない（後置否定）",
+    "section": "第8課",
+    "memo": ""
+  },
+  {
+    "korean": "멀다",
+    "japanese": "遠い",
+    "section": "第8課",
+    "memo": "形"
+  },
+  {
+    "korean": "보통",
+    "japanese": "普段、普通",
+    "section": "第8課",
+    "memo": "名，副"
+  },
+  {
+    "korean": "일본 음식",
+    "japanese": "日本の食べ物",
+    "section": "第8課",
+    "memo": "名"
+  },
+  {
+    "korean": "음식",
+    "japanese": "食べ物",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "특히",
+    "japanese": "特に",
+    "section": "第8課",
+    "memo": "副"
+  },
+  {
+    "korean": "도서관",
+    "japanese": "図書館",
+    "section": "第8, 19課",
+    "memo": "名"
+  },
+  {
+    "korean": "한국 음식",
+    "japanese": "韓国の食べ物",
+    "section": "第8課",
+    "memo": "名"
+  },
+  {
+    "korean": "쉬다",
+    "japanese": "休む",
+    "section": "第8, 11, 16, 20課",
+    "memo": "動"
+  },
+  {
+    "korean": "떡볶이",
+    "japanese": "トッポッキ",
+    "section": "第8課",
+    "memo": "名"
+  },
+  {
+    "korean": "스시",
+    "japanese": "寿司",
+    "section": "第8課",
+    "memo": "名"
+  },
+  {
+    "korean": "낫토",
+    "japanese": "納豆",
+    "section": "第8課",
+    "memo": "名"
+  },
+  {
+    "korean": "김치",
+    "japanese": "キムチ",
+    "section": "第8, 9課",
+    "memo": "名"
+  },
+  {
+    "korean": "한국 드라마",
+    "japanese": "韓国ドラマ",
+    "section": "第8課",
+    "memo": "名"
+  },
+  {
+    "korean": "영화",
+    "japanese": "映画",
+    "section": "第8, 9, 16, 17, 22課",
+    "memo": "名"
+  },
+  {
+    "korean": "한국 영화",
+    "japanese": "韓国映画",
+    "section": "第8課",
+    "memo": "名"
+  },
+  {
+    "korean": "보다",
+    "japanese": "見る",
+    "section": "第8, 11, 17, 18課",
+    "memo": "動"
+  },
+  {
+    "korean": "한국 요리",
+    "japanese": "韓国料理",
+    "section": "第8課",
+    "memo": "名"
+  },
+  {
+    "korean": "갈비",
+    "japanese": "カルビ",
+    "section": "第8課",
+    "memo": "名"
+  },
+  {
+    "korean": "양념갈비",
+    "japanese": "味付きカルビ",
+    "section": "第8課",
+    "memo": "名"
+  },
+  {
+    "korean": "생갈비",
+    "japanese": "生カルビ",
+    "section": "第8課",
+    "memo": "名"
+  },
+  {
+    "korean": "일본 애니메",
+    "japanese": "日本のアニメ",
+    "section": "第8課",
+    "memo": "名"
+  },
+  {
+    "korean": "지브리 애니메",
+    "japanese": "ジブリアニメ",
+    "section": "第8課",
+    "memo": "名"
+  },
+  {
+    "korean": "도토로",
+    "japanese": "トトロ",
+    "section": "第8課",
+    "memo": "名"
+  },
+  {
+    "korean": "디즈니 애니메",
+    "japanese": "ディズニーアニメ",
+    "section": "第8課",
+    "memo": "名"
+  },
+  {
+    "korean": "노래",
+    "japanese": "歌",
+    "section": "第8, 22課",
+    "memo": "名"
+  },
+  {
+    "korean": "점심",
+    "japanese": "昼食、お昼",
+    "section": "第8, 20課",
+    "memo": "名"
+  },
+  {
+    "korean": "드라마",
+    "japanese": "映画",
+    "section": "第8課",
+    "memo": "名"
+  },
+  {
+    "korean": "듣다",
+    "japanese": "聞く",
+    "section": "第8, 12, 15, 16, 17, 18, 19, 20, 21, 22課",
+    "memo": "動"
+  },
+  {
+    "korean": "그래서",
+    "japanese": "それで、だから",
+    "section": "第8課",
+    "memo": "接続詞"
+  },
+  {
+    "korean": "그리고",
+    "japanese": "そして",
+    "section": "第8, 11課",
+    "memo": "接続詞"
+  },
+  {
+    "korean": "오후",
+    "japanese": "午後",
+    "section": "第8, 9課",
+    "memo": "名"
+  },
+  {
+    "korean": "저녁",
+    "japanese": "夕方",
+    "section": "第8, 9課",
+    "memo": "名"
+  },
+  {
+    "korean": "한 시",
+    "japanese": "1時",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "두 시",
+    "japanese": "2時",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "세 시",
+    "japanese": "3時",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "네 시",
+    "japanese": "4時",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "다섯 시",
+    "japanese": "5時",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "여섯 시",
+    "japanese": "6時",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "일곱 시",
+    "japanese": "7時",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "여덟 시",
+    "japanese": "8時",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "아홉 시",
+    "japanese": "9時",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "열 시",
+    "japanese": "10時",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "열한 시",
+    "japanese": "11時",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "열두 시",
+    "japanese": "12時",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "한 개",
+    "japanese": "1個",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "두 개",
+    "japanese": "2個",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "세 개",
+    "japanese": "3個",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "네 개",
+    "japanese": "4個",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "다섯 개",
+    "japanese": "5個",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "여섯 개",
+    "japanese": "6個",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "일곱 개",
+    "japanese": "7個",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "여덟 개",
+    "japanese": "8個",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "아홉 개",
+    "japanese": "9個",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "열 개",
+    "japanese": "10個",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "열한 개",
+    "japanese": "11個",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "열두 개",
+    "japanese": "12個",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "스물",
+    "japanese": "20, 二十歳",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "서른",
+    "japanese": "30，30歳",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "마흔",
+    "japanese": "40，40歳",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "쉰",
+    "japanese": "50，50歳",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "예순",
+    "japanese": "60，60歳",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "일흔",
+    "japanese": "70，70歳",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "여든",
+    "japanese": "80，80歳",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "아흔",
+    "japanese": "90，90歳",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "시",
+    "japanese": "時",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "개",
+    "japanese": "個",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "사람 / 명",
+    "japanese": "人 / 名",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "살",
+    "japanese": "歳",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "번",
+    "japanese": "回、度",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "잔",
+    "japanese": "杯",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "대",
+    "japanese": "台",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "장",
+    "japanese": "枚",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "권",
+    "japanese": "冊",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "한",
+    "japanese": "1（助数詞前）",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "두",
+    "japanese": "2（助数詞前）",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "세",
+    "japanese": "3（助数詞前）",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "네",
+    "japanese": "4（助数詞前）",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "스무",
+    "japanese": "20（助数詞前）",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "이야기",
+    "japanese": "話",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "사진",
+    "japanese": "写真",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "를",
+    "japanese": "～を（母音）",
+    "section": "第9課",
+    "memo": "助"
+  },
+  {
+    "korean": "을",
+    "japanese": "～を（子音）",
+    "section": "第9課",
+    "memo": "助"
+  },
+  {
+    "korean": "주세요",
+    "japanese": "ください",
+    "section": "第9課",
+    "memo": "表現"
+  },
+  {
+    "korean": "비빔밥",
+    "japanese": "ビビンバ",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "지하철을 탑니다",
+    "japanese": "地下鉄に乗ります",
+    "section": "第9課",
+    "memo": "表現"
+  },
+  {
+    "korean": "친구를 만납니다",
+    "japanese": "友達に会います",
+    "section": "第9課",
+    "memo": "表現"
+  },
+  {
+    "korean": "출구",
+    "japanese": "出口",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "물",
+    "japanese": "水",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "김밥",
+    "japanese": "キムパ",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "여기요!",
+    "japanese": "すみません！",
+    "section": "第9課",
+    "memo": "表現"
+  },
+  {
+    "korean": "잘 먹겠습니다",
+    "japanese": "いただきます",
+    "section": "第9課",
+    "memo": "表現"
+  },
+  {
+    "korean": "점원",
+    "japanese": "店員",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "전혀",
+    "japanese": "全然",
+    "section": "第9課",
+    "memo": "副"
+  },
+  {
+    "korean": "맛있게 드세요",
+    "japanese": "おいしく召し上がれ",
+    "section": "第9課",
+    "memo": "表現"
+  },
+  {
+    "korean": "너무",
+    "japanese": "あまりにも、とても",
+    "section": "第9課",
+    "memo": "副"
+  },
+  {
+    "korean": "셀프",
+    "japanese": "セルフ",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "밤",
+    "japanese": "夜",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "새벽",
+    "japanese": "深夜・明け方",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "몇 시",
+    "japanese": "何時",
+    "section": "第9課",
+    "memo": ""
+  },
+  {
+    "korean": "일어나다",
+    "japanese": "起きる",
+    "section": "第9, 12, 14, 16課",
+    "memo": "動詞"
+  },
+  {
+    "korean": "배우다",
+    "japanese": "習う",
+    "section": "第9, 14, 16課",
+    "memo": "動詞"
+  },
+  {
+    "korean": "자다",
+    "japanese": "寝る",
+    "section": "第9課",
+    "memo": "動詞"
+  },
+  {
+    "korean": "리포트",
+    "japanese": "レポート",
+    "section": "第9, 12課",
+    "memo": "名"
+  },
+  {
+    "korean": "작문",
+    "japanese": "作文",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "에이 포",
+    "japanese": "A4",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "아이스 아메리카노",
+    "japanese": "アイスアメリカーノ",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "케이크",
+    "japanese": "ケーキ",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "빵",
+    "japanese": "パン",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "일",
+    "japanese": "1",
+    "section": "第10課",
+    "memo": "漢数詞"
+  },
+  {
+    "korean": "이",
+    "japanese": "2",
+    "section": "第10課",
+    "memo": "漢数詞"
+  },
+  {
+    "korean": "삼",
+    "japanese": "3",
+    "section": "第10課",
+    "memo": "漢数詞"
+  },
+  {
+    "korean": "사",
+    "japanese": "4",
+    "section": "第10課",
+    "memo": "漢数詞"
+  },
+  {
+    "korean": "오",
+    "japanese": "5",
+    "section": "第10課",
+    "memo": "漢数詞"
+  },
+  {
+    "korean": "육",
+    "japanese": "6",
+    "section": "第10課",
+    "memo": "漢数詞"
+  },
+  {
+    "korean": "칠",
+    "japanese": "7",
+    "section": "第10課",
+    "memo": "漢数詞"
+  },
+  {
+    "korean": "팔",
+    "japanese": "8",
+    "section": "第10課",
+    "memo": "漢数詞"
+  },
+  {
+    "korean": "구",
+    "japanese": "9",
+    "section": "第10課",
+    "memo": "漢数詞"
+  },
+  {
+    "korean": "십",
+    "japanese": "10",
+    "section": "第10課",
+    "memo": "漢数詞"
+  },
+  {
+    "korean": "백",
+    "japanese": "百",
+    "section": "第10課",
+    "memo": "漢数詞"
+  },
+  {
+    "korean": "천",
+    "japanese": "千",
+    "section": "第10課",
+    "memo": "漢数詞"
+  },
+  {
+    "korean": "만",
+    "japanese": "万",
+    "section": "第10課",
+    "memo": "漢数詞"
+  },
+  {
+    "korean": "영 / 공",
+    "japanese": "0",
+    "section": "第10課",
+    "memo": "漢数詞"
+  },
+  {
+    "korean": "년",
+    "japanese": "年",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "월",
+    "japanese": "月",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "일",
+    "japanese": "日",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "분",
+    "japanese": "分",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "원",
+    "japanese": "ウォン",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "엔",
+    "japanese": "円",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "번",
+    "japanese": "番",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "층",
+    "japanese": "階",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "교시",
+    "japanese": "時限",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "년생",
+    "japanese": "年生まれ",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "인분",
+    "japanese": "人前",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "일월",
+    "japanese": "1月",
+    "section": "第10課",
+    "memo": ""
+  },
+  {
+    "korean": "이월",
+    "japanese": "2月",
+    "section": "第10課",
+    "memo": ""
+  },
+  {
+    "korean": "삼월",
+    "japanese": "3月",
+    "section": "第10課",
+    "memo": ""
+  },
+  {
+    "korean": "사월",
+    "japanese": "4月",
+    "section": "第10課",
+    "memo": ""
+  },
+  {
+    "korean": "오월",
+    "japanese": "5月",
+    "section": "第10課",
+    "memo": ""
+  },
+  {
+    "korean": "유월",
+    "japanese": "6月",
+    "section": "第10課",
+    "memo": ""
+  },
+  {
+    "korean": "칠월",
+    "japanese": "7月",
+    "section": "第10課",
+    "memo": ""
+  },
+  {
+    "korean": "팔월",
+    "japanese": "8月",
+    "section": "第10課",
+    "memo": ""
+  },
+  {
+    "korean": "구월",
+    "japanese": "9月",
+    "section": "第10課",
+    "memo": ""
+  },
+  {
+    "korean": "시월",
+    "japanese": "10月",
+    "section": "第10課",
+    "memo": ""
+  },
+  {
+    "korean": "십일월",
+    "japanese": "11月",
+    "section": "第10課",
+    "memo": ""
+  },
+  {
+    "korean": "십이월",
+    "japanese": "12月",
+    "section": "第10課",
+    "memo": ""
+  },
+  {
+    "korean": "학번",
+    "japanese": "学番(入学年度)",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": " 부터",
+    "japanese": "～から",
+    "section": "第10課",
+    "memo": "助"
+  },
+  {
+    "korean": " 까지",
+    "japanese": "～まで",
+    "section": "第10課",
+    "memo": "助"
+  },
+  {
+    "korean": "몇",
+    "japanese": "何（数詞）",
+    "section": "第10課",
+    "memo": ""
+  },
+  {
+    "korean": "무슨",
+    "japanese": "何（種類）",
+    "section": "第10課",
+    "memo": ""
+  },
+  {
+    "korean": "월요일",
+    "japanese": "月曜日",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "화요일",
+    "japanese": "火曜日",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "수요일",
+    "japanese": "水曜日",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "목요일",
+    "japanese": "木曜日",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "금요일",
+    "japanese": "金曜日",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "토요일",
+    "japanese": "土曜日",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "일요일",
+    "japanese": "日曜日",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "평일",
+    "japanese": "平日",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "어제",
+    "japanese": "昨日",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "내일",
+    "japanese": "明日",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "지난주",
+    "japanese": "先週",
+    "section": "第10, 12課",
+    "memo": "名"
+  },
+  {
+    "korean": "이번 주",
+    "japanese": "今週",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "다음",
+    "japanese": "次, 今度",
+    "section": "第9, 10, 14課",
+    "memo": "名"
+  },
+  {
+    "korean": "다음 주",
+    "japanese": "来週",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "지난달",
+    "japanese": "先月",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "이번 달",
+    "japanese": "今月",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "다음 달",
+    "japanese": "来月",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "내년",
+    "japanese": "来年",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "시험",
+    "japanese": "試験",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "유학",
+    "japanese": "留学",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "알바",
+    "japanese": "バイト",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "아직",
+    "japanese": "まだ",
+    "section": "第10, 12課",
+    "memo": "副"
+  },
+  {
+    "korean": "언제",
+    "japanese": "いつ",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "만",
+    "japanese": "満, だけ",
+    "section": "第10課",
+    "memo": "名，助"
+  },
+  {
+    "korean": "그럼",
+    "japanese": "では",
+    "section": "第10, 11課",
+    "memo": "副"
+  },
+  {
+    "korean": "며칠",
+    "japanese": "何日",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "전",
+    "japanese": "前",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "후",
+    "japanese": "後",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "약",
+    "japanese": "薬",
+    "section": "第9課",
+    "memo": "名"
+  },
+  {
+    "korean": "약을 먹다",
+    "japanese": "薬を飲む",
+    "section": "第10課",
+    "memo": "表現"
+  },
+  {
+    "korean": "샌드위치",
+    "japanese": "サンドイッチ",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "전부",
+    "japanese": "全部",
+    "section": "第10課",
+    "memo": "名，副"
+  },
+  {
+    "korean": "건물",
+    "japanese": "建物",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "운동",
+    "japanese": "運動",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "처음",
+    "japanese": "初めて",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "과제",
+    "japanese": "課題",
+    "section": "第10課",
+    "memo": "名"
+  },
+  {
+    "korean": "살다",
+    "japanese": "住む",
+    "section": "第11, 14, 16, 17, 18, 19, 20, 22課",
+    "memo": "動"
+  },
+  {
+    "korean": "건너다",
+    "japanese": "渡る",
+    "section": "第11, 13課",
+    "memo": "動"
+  },
+  {
+    "korean": "보내다",
+    "japanese": "送る",
+    "section": "第11, 13課",
+    "memo": "動"
+  },
+  {
+    "korean": "세다",
+    "japanese": "強い",
+    "section": "第11課",
+    "memo": "動"
+  },
+  {
+    "korean": "펴다",
+    "japanese": "開く",
+    "section": "第11課",
+    "memo": "動"
+  },
+  {
+    "korean": "되다",
+    "japanese": "なる, 経つ",
+    "section": "第11, 22課",
+    "memo": "動"
+  },
+  {
+    "korean": "말하다",
+    "japanese": "言う",
+    "section": "第11課",
+    "memo": "動"
+  },
+  {
+    "korean": "시원하다",
+    "japanese": "涼しい",
+    "section": "第11, 21課",
+    "memo": "形"
+  },
+  {
+    "korean": "띄다",
+    "japanese": "（目に）つく",
+    "section": "第11課",
+    "memo": "動"
+  },
+  {
+    "korean": "받다",
+    "japanese": "もらう, 受け取る",
+    "section": "第11, 17, 19, 20, 22課",
+    "memo": "動"
+  },
+  {
+    "korean": "웃다",
+    "japanese": "笑う",
+    "section": "第11, 13, 16, 20, 21課",
+    "memo": "動"
+  },
+  {
+    "korean": "내다",
+    "japanese": "出す",
+    "section": "第11課",
+    "memo": "動"
+  },
+  {
+    "korean": "바꾸다",
+    "japanese": "変える",
+    "section": "第11課",
+    "memo": "動"
+  },
+  {
+    "korean": "맛있다",
+    "japanese": "おいしい",
+    "section": "第11, 16, 17, 19, 20課",
+    "memo": "形"
+  },
+  {
+    "korean": "잘되다",
+    "japanese": "うまくいく",
+    "section": "第11課",
+    "memo": "動"
+  },
+  {
+    "korean": "괜찮다",
+    "japanese": "大丈夫だ",
+    "section": "第11，19課",
+    "memo": "形"
+  },
+  {
+    "korean": "도쿄",
+    "japanese": "東京",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "서울",
+    "japanese": "ソウル",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "택시",
+    "japanese": "タクシー",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "뭐",
+    "japanese": "何",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "비행기",
+    "japanese": "飛行機",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "숟가락",
+    "japanese": "スプーン",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "그래서",
+    "japanese": "それで",
+    "section": "第11課",
+    "memo": "接続詞"
+  },
+  {
+    "korean": "그래도",
+    "japanese": "それでも",
+    "section": "第11課",
+    "memo": "接続詞"
+  },
+  {
+    "korean": "그런데",
+    "japanese": "ところで",
+    "section": "第11課",
+    "memo": "接続詞"
+  },
+  {
+    "korean": "하지만",
+    "japanese": "だけど",
+    "section": "第11課",
+    "memo": "接続詞"
+  },
+  {
+    "korean": "공항",
+    "japanese": "空港",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "나오다",
+    "japanese": "出て来る",
+    "section": "第11課",
+    "memo": "動"
+  },
+  {
+    "korean": "서울역",
+    "japanese": "ソウル駅",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "이동하다",
+    "japanese": "移動する",
+    "section": "第11課",
+    "memo": "動"
+  },
+  {
+    "korean": "입구",
+    "japanese": "入口",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "들어가다",
+    "japanese": "入る",
+    "section": "第11課",
+    "memo": "動"
+  },
+  {
+    "korean": "카드",
+    "japanese": "カード",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "계산하다",
+    "japanese": "会計する",
+    "section": "第11, 13課",
+    "memo": "動"
+  },
+  {
+    "korean": "일본말",
+    "japanese": "日本語",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "손",
+    "japanese": "手",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "가끔",
+    "japanese": "たまに",
+    "section": "第11課",
+    "memo": "副"
+  },
+  {
+    "korean": "쯤",
+    "japanese": "くらい、程",
+    "section": "第11, 19課",
+    "memo": "接尾詞"
+  },
+  {
+    "korean": "다 같이",
+    "japanese": "皆（で）一緒に",
+    "section": "第11課",
+    "memo": "副"
+  },
+  {
+    "korean": "얼마나",
+    "japanese": "どれくらい",
+    "section": "第11課",
+    "memo": "副"
+  },
+  {
+    "korean": "한국말",
+    "japanese": "韓国語",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "걸리다",
+    "japanese": "かかる",
+    "section": "第11課",
+    "memo": "動"
+  },
+  {
+    "korean": "일주일",
+    "japanese": "一週間",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "쇼핑",
+    "japanese": "ショッピング",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "걸어서",
+    "japanese": "歩いて",
+    "section": "第11課",
+    "memo": ""
+  },
+  {
+    "korean": "어떻게",
+    "japanese": "どのように",
+    "section": "第11, 14課",
+    "memo": "副"
+  },
+  {
+    "korean": "지바",
+    "japanese": "千葉",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "요코하마",
+    "japanese": "横浜",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "한 시간",
+    "japanese": "1時間",
+    "section": "第11課",
+    "memo": ""
+  },
+  {
+    "korean": "리무진 버스",
+    "japanese": "リムジンバス",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "언제나",
+    "japanese": "いつも",
+    "section": "第11課",
+    "memo": "副"
+  },
+  {
+    "korean": "항상",
+    "japanese": "常に",
+    "section": "第11課",
+    "memo": "副"
+  },
+  {
+    "korean": "매일",
+    "japanese": "毎日",
+    "section": "第11課",
+    "memo": "副"
+  },
+  {
+    "korean": "자주",
+    "japanese": "よく",
+    "section": "第11課",
+    "memo": "副"
+  },
+  {
+    "korean": "거의 -지 않다",
+    "japanese": "ほとんど～しない",
+    "section": "第11課",
+    "memo": ""
+  },
+  {
+    "korean": "전혀 -지 않다",
+    "japanese": "全然～しない",
+    "section": "第11課",
+    "memo": ""
+  },
+  {
+    "korean": "신오쿠보",
+    "japanese": "新大久保",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "태블릿",
+    "japanese": "タブレット",
+    "section": "第11課",
+    "memo": "名"
+  },
+  {
+    "korean": "늦다",
+    "japanese": "遅い、遅れる",
+    "section": "第12課",
+    "memo": "形"
+  },
+  {
+    "korean": "외우다",
+    "japanese": "覚える",
+    "section": "第12課",
+    "memo": "動"
+  },
+  {
+    "korean": "가르치다",
+    "japanese": "教える",
+    "section": "第12, 13, 16課",
+    "memo": "動"
+  },
+  {
+    "korean": "따뜻하다",
+    "japanese": "暖かい",
+    "section": "第12, 16, 17課",
+    "memo": "形"
+  },
+  {
+    "korean": "잘되다",
+    "japanese": "うまくいく",
+    "section": "第12課",
+    "memo": "動"
+  },
+  {
+    "korean": "아주",
+    "japanese": "とても",
+    "section": "第12課",
+    "memo": "副"
+  },
+  {
+    "korean": "너무",
+    "japanese": "あまりに，～すぎる",
+    "section": "第12課",
+    "memo": "副"
+  },
+  {
+    "korean": "다시",
+    "japanese": "ふたたび，また",
+    "section": "第12課",
+    "memo": "副"
+  },
+  {
+    "korean": "좀",
+    "japanese": "少し",
+    "section": "第12課",
+    "memo": "副"
+  },
+  {
+    "korean": "잘",
+    "japanese": "よく",
+    "section": "第12課",
+    "memo": "副"
+  },
+  {
+    "korean": "더",
+    "japanese": "もっと，より",
+    "section": "第12課",
+    "memo": "副"
+  },
+  {
+    "korean": "다",
+    "japanese": "全部，全て",
+    "section": "第12課",
+    "memo": "副"
+  },
+  {
+    "korean": "같이",
+    "japanese": "一緒に",
+    "section": "第12課",
+    "memo": "副"
+  },
+  {
+    "korean": "제일",
+    "japanese": "一番",
+    "section": "第12課",
+    "memo": "副"
+  },
+  {
+    "korean": "가장",
+    "japanese": "最も",
+    "section": "第12, 17課",
+    "memo": "副"
+  },
+  {
+    "korean": "별로",
+    "japanese": "あまり",
+    "section": "第12課",
+    "memo": "副"
+  },
+  {
+    "korean": "빨리",
+    "japanese": "速く",
+    "section": "第12課",
+    "memo": "副"
+  },
+  {
+    "korean": "천천히",
+    "japanese": "ゆっくり",
+    "section": "第12課",
+    "memo": "副"
+  },
+  {
+    "korean": "이제",
+    "japanese": "もう",
+    "section": "第12, 20課",
+    "memo": "副"
+  },
+  {
+    "korean": "갑자기",
+    "japanese": "急に",
+    "section": "第12課",
+    "memo": "副"
+  },
+  {
+    "korean": "꼭",
+    "japanese": "必ず",
+    "section": "第12課",
+    "memo": "副"
+  },
+  {
+    "korean": "열심히",
+    "japanese": "一生懸命に",
+    "section": "第12, 16課",
+    "memo": "副"
+  },
+  {
+    "korean": "또",
+    "japanese": "また",
+    "section": "第12課",
+    "memo": "副"
+  },
+  {
+    "korean": "리포트를 하다",
+    "japanese": "レポートをする",
+    "section": "第12課",
+    "memo": ""
+  },
+  {
+    "korean": "한국 드라마를 보다",
+    "japanese": "韓国ドラマを見る",
+    "section": "第12課",
+    "memo": "名"
+  },
+  {
+    "korean": "삼겹살",
+    "japanese": "サムギョプサル",
+    "section": "第12課",
+    "memo": "名"
+  },
+  {
+    "korean": "우리집",
+    "japanese": "我が家",
+    "section": "第12課",
+    "memo": "名"
+  },
+  {
+    "korean": "어때요?",
+    "japanese": "どうですか？",
+    "section": "第12課",
+    "memo": ""
+  },
+  {
+    "korean": "우아",
+    "japanese": "わぁ",
+    "section": "第12課",
+    "memo": "感嘆詞"
+  },
+  {
+    "korean": "동아리",
+    "japanese": "サークル",
+    "section": "第12課",
+    "memo": "名"
+  },
+  {
+    "korean": "친구 모임",
+    "japanese": "友達の集まり",
+    "section": "第12課",
+    "memo": ""
+  },
+  {
+    "korean": "오늘 아침",
+    "japanese": "今朝",
+    "section": "第12課",
+    "memo": ""
+  },
+  {
+    "korean": "어제 저녁",
+    "japanese": "昨日（昨夜）の夕食",
+    "section": "第12課",
+    "memo": ""
+  },
+  {
+    "korean": "어젯밤",
+    "japanese": "昨夜",
+    "section": "第12課",
+    "memo": "名"
+  },
+  {
+    "korean": "지난달",
+    "japanese": "先月",
+    "section": "第12課",
+    "memo": "名"
+  },
+  {
+    "korean": "하세요",
+    "japanese": "なさいます（尊敬）",
+    "section": "第13課",
+    "memo": ""
+  },
+  {
+    "korean": "만드세요",
+    "japanese": "作られます（尊敬）",
+    "section": "第13課",
+    "memo": ""
+  },
+  {
+    "korean": "선배세요",
+    "japanese": "先輩でいらっしゃいます",
+    "section": "第13課",
+    "memo": ""
+  },
+  {
+    "korean": "선생님이세요",
+    "japanese": "先生でいらっしゃいます",
+    "section": "第13課",
+    "memo": ""
+  },
+  {
+    "korean": "공부하세요",
+    "japanese": "勉強してください（指示）",
+    "section": "第13課",
+    "memo": ""
+  },
+  {
+    "korean": "드시다",
+    "japanese": "召し上がる",
+    "section": "第13課",
+    "memo": "動"
+  },
+  {
+    "korean": "주무시다",
+    "japanese": "お休みになる",
+    "section": "第13課",
+    "memo": "動"
+  },
+  {
+    "korean": "계시다",
+    "japanese": "いらっしゃる",
+    "section": "第13課",
+    "memo": ""
+  },
+  {
+    "korean": "있으시다",
+    "japanese": "おありだ（物・時間がある）",
+    "section": "第13課",
+    "memo": ""
+  },
+  {
+    "korean": "안 계시다",
+    "japanese": "いらっしゃらない",
+    "section": "第13課",
+    "memo": ""
+  },
+  {
+    "korean": "없으시다",
+    "japanese": "おありでない",
+    "section": "第13課",
+    "memo": ""
+  },
+  {
+    "korean": "말씀",
+    "japanese": "お言葉",
+    "section": "第13課",
+    "memo": "名"
+  },
+  {
+    "korean": "분",
+    "japanese": "方",
+    "section": "第13課",
+    "memo": "名"
+  },
+  {
+    "korean": "성함",
+    "japanese": "お名前",
+    "section": "第13課",
+    "memo": "名"
+  },
+  {
+    "korean": "댁",
+    "japanese": "お宅",
+    "section": "第13課",
+    "memo": "名"
+  },
+  {
+    "korean": "연세",
+    "japanese": "お歳",
+    "section": "第13課",
+    "memo": "名"
+  },
+  {
+    "korean": "검색하다",
+    "japanese": "検索する",
+    "section": "第13課",
+    "memo": "動"
+  },
+  {
+    "korean": "힘들다",
+    "japanese": "大変だ、つらい",
+    "section": "第13, 16, 17, 19課",
+    "memo": "形，動"
+  },
+  {
+    "korean": "바꾸다",
+    "japanese": " 変える",
+    "section": "第13課",
+    "memo": "動"
+  },
+  {
+    "korean": "연락하다",
+    "japanese": "連絡する",
+    "section": "第13課",
+    "memo": "動"
+  },
+  {
+    "korean": "오른쪽",
+    "japanese": "右",
+    "section": "第13課",
+    "memo": ""
+  },
+  {
+    "korean": "어서",
+    "japanese": "是非とも，ぜひ",
+    "section": "第13課",
+    "memo": "副"
+  },
+  {
+    "korean": "돌솥비빔밥",
+    "japanese": "石焼ビビンバ",
+    "section": "第13課",
+    "memo": "名"
+  },
+  {
+    "korean": "아침을 먹다",
+    "japanese": "朝食を食べる",
+    "section": "第13課",
+    "memo": ""
+  },
+  {
+    "korean": "저녁을 만들다",
+    "japanese": "夕食を作る",
+    "section": "第13課",
+    "memo": ""
+  },
+  {
+    "korean": "횡단보도",
+    "japanese": "横断歩道",
+    "section": "第13課",
+    "memo": "名"
+  },
+  {
+    "korean": "서울역",
+    "japanese": "ソウル駅",
+    "section": "第13課",
+    "memo": "名"
+  },
+  {
+    "korean": "지하철 4호선",
+    "japanese": "地下鉄4号線",
+    "section": "第13課",
+    "memo": ""
+  },
+  {
+    "korean": "내리다",
+    "japanese": "降りる",
+    "section": "第13課",
+    "memo": "動"
+  },
+  {
+    "korean": "사이즈",
+    "japanese": "サイズ",
+    "section": "第13課",
+    "memo": "名"
+  },
+  {
+    "korean": "잠시만 기다리다",
+    "japanese": "少しだけ待つ",
+    "section": "第13課",
+    "memo": ""
+  },
+  {
+    "korean": "서점",
+    "japanese": "書店",
+    "section": "第13課",
+    "memo": "名"
+  },
+  {
+    "korean": "만드는 법",
+    "japanese": "作り方",
+    "section": "第13課",
+    "memo": "名"
+  },
+  {
+    "korean": "감기에 걸리다",
+    "japanese": "風邪をひく",
+    "section": "第13課",
+    "memo": ""
+  },
+  {
+    "korean": "할머니",
+    "japanese": "祖母",
+    "section": "第13課",
+    "memo": "名"
+  },
+  {
+    "korean": "만들다",
+    "japanese": "作る",
+    "section": "第14課",
+    "memo": "動"
+  },
+  {
+    "korean": "입다",
+    "japanese": "着る",
+    "section": "第14, 16, 17課",
+    "memo": "動"
+  },
+  {
+    "korean": "갈아입다",
+    "japanese": "着替える",
+    "section": "第14課",
+    "memo": "動"
+  },
+  {
+    "korean": "타다",
+    "japanese": "乗る",
+    "section": "第14課",
+    "memo": "動"
+  },
+  {
+    "korean": "신다",
+    "japanese": "履く",
+    "section": "第14課",
+    "memo": "動"
+  },
+  {
+    "korean": "갈아타다",
+    "japanese": "乗り換える",
+    "section": "第14課",
+    "memo": "動"
+  },
+  {
+    "korean": "비가 오다",
+    "japanese": "雨が降る",
+    "section": "第14課",
+    "memo": ""
+  },
+  {
+    "korean": "눈이 오다",
+    "japanese": "雪が降る",
+    "section": "第14課",
+    "memo": ""
+  },
+  {
+    "korean": "책을 빌리다",
+    "japanese": "本を借りる",
+    "section": "第14課",
+    "memo": ""
+  },
+  {
+    "korean": "푹 쉬다",
+    "japanese": "ゆっくり休む",
+    "section": "第14課",
+    "memo": ""
+  },
+  {
+    "korean": "바람이 불다",
+    "japanese": "風が吹く",
+    "section": "第14課",
+    "memo": ""
+  },
+  {
+    "korean": "문을 닫다",
+    "japanese": "ドアを閉める",
+    "section": "第14課",
+    "memo": ""
+  },
+  {
+    "korean": "기쁘다",
+    "japanese": "嬉しい",
+    "section": "第14課",
+    "memo": "形"
+  },
+  {
+    "korean": "예쁘다",
+    "japanese": "綺麗だ",
+    "section": "第14課",
+    "memo": "形"
+  },
+  {
+    "korean": "슬프다",
+    "japanese": "悲しい",
+    "section": "第14, 17課",
+    "memo": "形"
+  },
+  {
+    "korean": "나쁘다",
+    "japanese": "悪い",
+    "section": "第14課",
+    "memo": "形"
+  },
+  {
+    "korean": "여러분",
+    "japanese": "皆さん",
+    "section": "第14課",
+    "memo": "名"
+  },
+  {
+    "korean": "생기다",
+    "japanese": "出来る、起こる",
+    "section": "第14課",
+    "memo": "動"
+  },
+  {
+    "korean": "오랜만에",
+    "japanese": "久しぶりに",
+    "section": "第14課",
+    "memo": "副"
+  },
+  {
+    "korean": "맛집",
+    "japanese": "おいしい店",
+    "section": "第14課",
+    "memo": "名"
+  },
+  {
+    "korean": "예약",
+    "japanese": "予約",
+    "section": "第14課",
+    "memo": "名"
+  },
+  {
+    "korean": "우산을 쓰다",
+    "japanese": "傘をさす",
+    "section": "第14課",
+    "memo": ""
+  },
+  {
+    "korean": "소개하다",
+    "japanese": "紹介する",
+    "section": "第14課",
+    "memo": "動"
+  },
+  {
+    "korean": "한턱 내다",
+    "japanese": "おごる",
+    "section": "第14課",
+    "memo": ""
+  },
+  {
+    "korean": "잊다",
+    "japanese": "忘れる",
+    "section": "第14課",
+    "memo": "動"
+  },
+  {
+    "korean": "일찍 드시다",
+    "japanese": "早く召し上がる",
+    "section": "第14課",
+    "memo": ""
+  },
+  {
+    "korean": "시장",
+    "japanese": "市場",
+    "section": "第14課",
+    "memo": "名"
+  },
+  {
+    "korean": "장을 보다",
+    "japanese": "買い出しをする",
+    "section": "第14課",
+    "memo": ""
+  },
+  {
+    "korean": "세수하다",
+    "japanese": "顔を洗う",
+    "section": "第14課",
+    "memo": "動"
+  },
+  {
+    "korean": "문화",
+    "japanese": "文化",
+    "section": "第14課",
+    "memo": "名"
+  },
+  {
+    "korean": "방과 후",
+    "japanese": "放課後",
+    "section": "第14課",
+    "memo": "名"
+  },
+  {
+    "korean": "노래방",
+    "japanese": "カラオケボックス",
+    "section": "第14課",
+    "memo": "名"
+  },
+  {
+    "korean": "걷다",
+    "japanese": "歩く",
+    "section": "第15, 16, 17, 18, 19, 20, 21課",
+    "memo": "動"
+  },
+  {
+    "korean": "묻다",
+    "japanese": "尋ねる, 埋める",
+    "section": "第15,16,17,18課",
+    "memo": "動"
+  },
+  {
+    "korean": "싣다",
+    "japanese": "載せる",
+    "section": "第15課",
+    "memo": "動"
+  },
+  {
+    "korean": "맵다",
+    "japanese": "辛い",
+    "section": "第15, 16, 18, 19, 22課",
+    "memo": "形"
+  },
+  {
+    "korean": "가깝다",
+    "japanese": "近い",
+    "section": "第15課",
+    "memo": "形"
+  },
+  {
+    "korean": "가볍다",
+    "japanese": "軽い",
+    "section": "第15課",
+    "memo": "形"
+  },
+  {
+    "korean": "고맙다",
+    "japanese": "ありがたい",
+    "section": "第15課",
+    "memo": "形"
+  },
+  {
+    "korean": "귀엽다",
+    "japanese": "かわいい",
+    "section": "第15課",
+    "memo": "形"
+  },
+  {
+    "korean": "덥다",
+    "japanese": "暑い",
+    "section": "第15, 16, 17, 19, 21, 22課",
+    "memo": "形"
+  },
+  {
+    "korean": "뜨겁다",
+    "japanese": "熱い",
+    "section": "第15課",
+    "memo": "形"
+  },
+  {
+    "korean": "무겁다",
+    "japanese": "重い",
+    "section": "第15課",
+    "memo": "形"
+  },
+  {
+    "korean": "반갑다",
+    "japanese": "会えてうれしい",
+    "section": "第15課",
+    "memo": "形"
+  },
+  {
+    "korean": "쉽다",
+    "japanese": "易しい",
+    "section": "第15課",
+    "memo": "形"
+  },
+  {
+    "korean": "싱겁다",
+    "japanese": "味が薄い",
+    "section": "第15課",
+    "memo": "形"
+  },
+  {
+    "korean": "아름답다",
+    "japanese": "美しい",
+    "section": "第15課",
+    "memo": "形"
+  },
+  {
+    "korean": "아쉽다",
+    "japanese": "物足りない",
+    "section": "第15課",
+    "memo": "形"
+  },
+  {
+    "korean": "아쉽다",
+    "japanese": "惜しい",
+    "section": "第15課",
+    "memo": "形"
+  },
+  {
+    "korean": "어렵다",
+    "japanese": "難しい",
+    "section": "第15, 16, 18, 19課",
+    "memo": "形"
+  },
+  {
+    "korean": "춥다",
+    "japanese": "寒い",
+    "section": "第15, 16, 19課",
+    "memo": "形"
+  },
+  {
+    "korean": "굽다",
+    "japanese": "焼く",
+    "section": "第15, 17, 19, 20, 21課",
+    "memo": "動"
+  },
+  {
+    "korean": "눕다",
+    "japanese": "横になる",
+    "section": "第15, 17, 20課",
+    "memo": "動"
+  },
+  {
+    "korean": "믿다",
+    "japanese": "信じる",
+    "section": "第15課",
+    "memo": "動"
+  },
+  {
+    "korean": "얻다",
+    "japanese": "得る",
+    "section": "第15課",
+    "memo": "動"
+  },
+  {
+    "korean": "들다",
+    "japanese": "持つ",
+    "section": "第15, 18課",
+    "memo": "動"
+  },
+  {
+    "korean": "돕다",
+    "japanese": "助ける",
+    "section": "第15, 16, 18課",
+    "memo": "動"
+  },
+  {
+    "korean": "곱다",
+    "japanese": "美しい",
+    "section": "第15課",
+    "memo": "形"
+  },
+  {
+    "korean": "좁다",
+    "japanese": "狭い",
+    "section": "第15, 16課",
+    "memo": "形"
+  },
+  {
+    "korean": "고르다",
+    "japanese": "選ぶ",
+    "section": "第15課",
+    "memo": "動"
+  },
+  {
+    "korean": "오르다",
+    "japanese": "上がる",
+    "section": "第15課",
+    "memo": "動"
+  },
+  {
+    "korean": "다르다",
+    "japanese": "異なる",
+    "section": "第15課",
+    "memo": "形"
+  },
+  {
+    "korean": "빠르다",
+    "japanese": "速い",
+    "section": "第15課",
+    "memo": "形"
+  },
+  {
+    "korean": "부르다",
+    "japanese": "歌う, 呼ぶ",
+    "section": "第15課",
+    "memo": "動"
+  },
+  {
+    "korean": "흐르다",
+    "japanese": "流れる",
+    "section": "第15課",
+    "memo": "動"
+  },
+  {
+    "korean": "배부르다",
+    "japanese": "お腹がいっぱいだ",
+    "section": "第15課",
+    "memo": "形"
+  },
+  {
+    "korean": "따르다",
+    "japanese": "従う",
+    "section": "第15課",
+    "memo": "動"
+  },
+  {
+    "korean": "들르다",
+    "japanese": "立ち寄る",
+    "section": "第15課",
+    "memo": "動"
+  },
+  {
+    "korean": "치르다",
+    "japanese": "支払う",
+    "section": "第15課",
+    "memo": "動"
+  },
+  {
+    "korean": "길이 막히다",
+    "japanese": "道が混む",
+    "section": "第15課",
+    "memo": ""
+  },
+  {
+    "korean": "다리가 아프다",
+    "japanese": "脚が痛い",
+    "section": "第15課",
+    "memo": ""
+  },
+  {
+    "korean": "여행",
+    "japanese": "旅行",
+    "section": "第15課",
+    "memo": "名"
+  },
+  {
+    "korean": "날씨",
+    "japanese": "天気",
+    "section": "第15, 18課",
+    "memo": "名"
+  },
+  {
+    "korean": "깜짝",
+    "japanese": "びっくり",
+    "section": "第15課",
+    "memo": "副"
+  },
+  {
+    "korean": "공연",
+    "japanese": "公演",
+    "section": "第15課",
+    "memo": "名"
+  },
+  {
+    "korean": "놀라다",
+    "japanese": "驚く",
+    "section": "第15課",
+    "memo": "動"
+  },
+  {
+    "korean": "멋있다",
+    "japanese": "格好いい,素敵だ",
+    "section": "第15, 16課",
+    "memo": "形"
+  },
+  {
+    "korean": "맞다",
+    "japanese": "合っている",
+    "section": "第15, 21課",
+    "memo": "動"
+  },
+  {
+    "korean": "팬",
+    "japanese": "ファン",
+    "section": "第15課",
+    "memo": "名"
+  },
+  {
+    "korean": "삿포로",
+    "japanese": "札幌",
+    "section": "第15課",
+    "memo": "名"
+  },
+  {
+    "korean": "자막",
+    "japanese": "字幕",
+    "section": "第15課",
+    "memo": "名"
+  },
+  {
+    "korean": "친절하다",
+    "japanese": "親切だ",
+    "section": "第15, 16課",
+    "memo": "形"
+  },
+  {
+    "korean": "등산",
+    "japanese": "登山",
+    "section": "第15, 16課",
+    "memo": "名"
+  },
+  {
+    "korean": "기념",
+    "japanese": "記念",
+    "section": "第15課",
+    "memo": "名"
+  },
+  {
+    "korean": "마스코트",
+    "japanese": "マスコット",
+    "section": "第15課",
+    "memo": "名"
+  },
+  {
+    "korean": "재미있다",
+    "japanese": "おもしろい",
+    "section": "第16, 19課",
+    "memo": "形"
+  },
+  {
+    "korean": "보이다",
+    "japanese": "見える",
+    "section": "第16課",
+    "memo": "動"
+  },
+  {
+    "korean": "팔다",
+    "japanese": "売る",
+    "section": "第16課",
+    "memo": "動"
+  },
+  {
+    "korean": "바라다",
+    "japanese": "望む",
+    "section": "第16課",
+    "memo": "動"
+  },
+  {
+    "korean": "수업이 없다",
+    "japanese": "授業がない",
+    "section": "第16課",
+    "memo": ""
+  },
+  {
+    "korean": "날",
+    "japanese": "日",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "이유",
+    "japanese": "理由",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "문제",
+    "japanese": "問題",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "표정",
+    "japanese": "表情",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "방법",
+    "japanese": "方法",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "크다",
+    "japanese": "大きい",
+    "section": "第16課",
+    "memo": "形"
+  },
+  {
+    "korean": "가깝다",
+    "japanese": "近い",
+    "section": "第16課",
+    "memo": "形"
+  },
+  {
+    "korean": "고맙다",
+    "japanese": "ありがたい",
+    "section": "第16課",
+    "memo": "形"
+  },
+  {
+    "korean": "무겁다",
+    "japanese": "重い",
+    "section": "第16課",
+    "memo": "形"
+  },
+  {
+    "korean": "쉽다",
+    "japanese": "易しい",
+    "section": "第16課",
+    "memo": "形"
+  },
+  {
+    "korean": "가볍다",
+    "japanese": "軽い",
+    "section": "第16課",
+    "memo": "形"
+  },
+  {
+    "korean": "귀엽다",
+    "japanese": "かわいい",
+    "section": "第16課",
+    "memo": "形"
+  },
+  {
+    "korean": "반갑다",
+    "japanese": "［会えて］うれしい",
+    "section": "第16課",
+    "memo": "形"
+  },
+  {
+    "korean": "아름답다",
+    "japanese": "美しい",
+    "section": "第16課",
+    "memo": "形"
+  },
+  {
+    "korean": "바쁘다",
+    "japanese": "忙しい",
+    "section": "第16課",
+    "memo": "形"
+  },
+  {
+    "korean": "싸다",
+    "japanese": "安い",
+    "section": "第16課",
+    "memo": "形"
+  },
+  {
+    "korean": "비싸다",
+    "japanese": "［値段が］高い",
+    "section": "第16課",
+    "memo": "形"
+  },
+  {
+    "korean": "아프다",
+    "japanese": "痛い",
+    "section": "第16課",
+    "memo": "形"
+  },
+  {
+    "korean": "깨끗하다",
+    "japanese": "清潔だ",
+    "section": "第16課",
+    "memo": "形"
+  },
+  {
+    "korean": "깨끗하다",
+    "japanese": "きれいだ",
+    "section": "第16課",
+    "memo": "形"
+  },
+  {
+    "korean": "같다",
+    "japanese": "同じだ",
+    "section": "第16課",
+    "memo": "形"
+  },
+  {
+    "korean": "짧다",
+    "japanese": "短い",
+    "section": "第16課",
+    "memo": "形"
+  },
+  {
+    "korean": "어떤",
+    "japanese": "どんな",
+    "section": "第16課",
+    "memo": "連体形"
+  },
+  {
+    "korean": "계절",
+    "japanese": "季節",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "바다",
+    "japanese": "海",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "축제",
+    "japanese": "祭り",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "축제",
+    "japanese": "祝祭",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "벚꽃놀이",
+    "japanese": "花見",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "불꽃놀이",
+    "japanese": "花火",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "여름축제",
+    "japanese": "夏祭り",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "단풍놀이",
+    "japanese": "紅葉狩り",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "눈싸움",
+    "japanese": "雪合戦",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "눈축제",
+    "japanese": "雪まつり",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "봄",
+    "japanese": "春",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "여름",
+    "japanese": "夏",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "가을",
+    "japanese": "秋",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "겨울",
+    "japanese": "冬",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "하늘색",
+    "japanese": "空色",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "노란색",
+    "japanese": "黄色",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "한식",
+    "japanese": "韓国食",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "준비",
+    "japanese": "準備",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "도시락",
+    "japanese": "お弁当",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "그림 그리기",
+    "japanese": "絵を描くこと",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "독서",
+    "japanese": "読書",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "음악 감상",
+    "japanese": "音楽鑑賞",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "영화 감상",
+    "japanese": "映画鑑賞",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "요리",
+    "japanese": "料理",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "댄스",
+    "japanese": "ダンス",
+    "section": "第16課",
+    "memo": "名"
+  },
+  {
+    "korean": "싣다",
+    "japanese": "載せる",
+    "section": "第17課",
+    "memo": "動"
+  },
+  {
+    "korean": "걸다",
+    "japanese": "かける",
+    "section": "第17課",
+    "memo": "動"
+  },
+  {
+    "korean": "모으다",
+    "japanese": "集める",
+    "section": "第17課",
+    "memo": "動"
+  },
+  {
+    "korean": "찍다",
+    "japanese": "撮る",
+    "section": "第17課",
+    "memo": "動"
+  },
+  {
+    "korean": "찾다",
+    "japanese": "探す",
+    "section": "第13, 17, 19, 20課",
+    "memo": "動"
+  },
+  {
+    "korean": "시작하다",
+    "japanese": "始める",
+    "section": "第17課",
+    "memo": "動"
+  },
+  {
+    "korean": "것",
+    "japanese": "もの，こと",
+    "section": "第17, 18課",
+    "memo": "名"
+  },
+  {
+    "korean": "헷갈리다",
+    "japanese": "混同する",
+    "section": "第17課",
+    "memo": "動"
+  },
+  {
+    "korean": "내용",
+    "japanese": "内容",
+    "section": "第17課",
+    "memo": "名"
+  },
+  {
+    "korean": "빵",
+    "japanese": "パン",
+    "section": "第17課",
+    "memo": "名"
+  },
+  {
+    "korean": "길",
+    "japanese": "道",
+    "section": "第17課",
+    "memo": "名"
+  },
+  {
+    "korean": "돈",
+    "japanese": "お金",
+    "section": "第17課",
+    "memo": "名"
+  },
+  {
+    "korean": "바쁘다",
+    "japanese": "忙しい",
+    "section": "第17課",
+    "memo": "形"
+  },
+  {
+    "korean": "필요하다",
+    "japanese": "必要だ",
+    "section": "第17課",
+    "memo": "形"
+  },
+  {
+    "korean": "크다",
+    "japanese": "大きい",
+    "section": "第17課",
+    "memo": "形"
+  },
+  {
+    "korean": "귀엽다",
+    "japanese": "かわいい",
+    "section": "第17課",
+    "memo": "形"
+  },
+  {
+    "korean": "싸다",
+    "japanese": "安い",
+    "section": "第17課",
+    "memo": "形"
+  },
+  {
+    "korean": "비싸다",
+    "japanese": "高い",
+    "section": "第17課",
+    "memo": "形"
+  },
+  {
+    "korean": "짧다",
+    "japanese": "短い",
+    "section": "第17課",
+    "memo": "形"
+  },
+  {
+    "korean": "영화관",
+    "japanese": "映画館",
+    "section": "第17課",
+    "memo": "名"
+  },
+  {
+    "korean": "주인공",
+    "japanese": "主人公",
+    "section": "第17課",
+    "memo": "名"
+  },
+  {
+    "korean": "전쟁",
+    "japanese": "戦争",
+    "section": "第17課",
+    "memo": "名"
+  },
+  {
+    "korean": "헤어지다",
+    "japanese": "別れる",
+    "section": "第17課",
+    "memo": "動"
+  },
+  {
+    "korean": "마지막",
+    "japanese": "最後",
+    "section": "第17課",
+    "memo": "마지막으로 만나다"
+  },
+  {
+    "korean": "장면",
+    "japanese": "場面",
+    "section": "第17課",
+    "memo": "名"
+  },
+  {
+    "korean": "중에서",
+    "japanese": "～の中で",
+    "section": "第17課",
+    "memo": ""
+  },
+  {
+    "korean": "발라드",
+    "japanese": "バラード",
+    "section": "第17課",
+    "memo": "名"
+  },
+  {
+    "korean": "공포 영화",
+    "japanese": "ホラー映画",
+    "section": "第17課",
+    "memo": "名"
+  },
+  {
+    "korean": "마파두부",
+    "japanese": "麻婆豆腐",
+    "section": "第17課",
+    "memo": "名"
+  },
+  {
+    "korean": "추억",
+    "japanese": "思い出",
+    "section": "第17課",
+    "memo": "名"
+  },
+  {
+    "korean": "기억",
+    "japanese": "記憶",
+    "section": "第17課",
+    "memo": "名"
+  },
+  {
+    "korean": "고맙다",
+    "japanese": "ありがたい",
+    "section": "第18課",
+    "memo": "形"
+  },
+  {
+    "korean": "사람",
+    "japanese": "人",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "예정",
+    "japanese": "予定",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "팔다",
+    "japanese": "売る",
+    "section": "第18課",
+    "memo": "動"
+  },
+  {
+    "korean": "물건",
+    "japanese": "物，品",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "카레",
+    "japanese": "カレー",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "누가",
+    "japanese": "誰かが",
+    "section": "第18課",
+    "memo": ""
+  },
+  {
+    "korean": "다음에",
+    "japanese": "次に，今度",
+    "section": "第18課",
+    "memo": ""
+  },
+  {
+    "korean": "앞으로",
+    "japanese": "これから",
+    "section": "第18課",
+    "memo": ""
+  },
+  {
+    "korean": "장래에",
+    "japanese": "将来に",
+    "section": "第18課",
+    "memo": ""
+  },
+  {
+    "korean": "1년 후에",
+    "japanese": "1年後に",
+    "section": "第18課",
+    "memo": ""
+  },
+  {
+    "korean": "지키다",
+    "japanese": "守る",
+    "section": "第18課",
+    "memo": "動"
+  },
+  {
+    "korean": "못하다",
+    "japanese": "できない",
+    "section": "第18課",
+    "memo": ""
+  },
+  {
+    "korean": "알아듣다",
+    "japanese": "聞き取る",
+    "section": "第18課",
+    "memo": "動"
+  },
+  {
+    "korean": "짐",
+    "japanese": "荷物",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "시장",
+    "japanese": "市場",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "열다",
+    "japanese": "開ける",
+    "section": "第18課",
+    "memo": "動"
+  },
+  {
+    "korean": "생각하다",
+    "japanese": "考える",
+    "section": "第18課",
+    "memo": "動"
+  },
+  {
+    "korean": "발표",
+    "japanese": "発表",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "팁",
+    "japanese": "コツ",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "끝내다",
+    "japanese": "終わらせる",
+    "section": "第18課",
+    "memo": "動"
+  },
+  {
+    "korean": "슬라이드",
+    "japanese": "スライド",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "페어",
+    "japanese": "ペア",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "글자",
+    "japanese": "文字",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "중요하다",
+    "japanese": "重要だ",
+    "section": "第18課",
+    "memo": "形"
+  },
+  {
+    "korean": "사이즈",
+    "japanese": "サイズ",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "온천",
+    "japanese": "温泉",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "들어가다",
+    "japanese": "入る",
+    "section": "第18課",
+    "memo": "動"
+  },
+  {
+    "korean": "해외여행",
+    "japanese": "海外旅行",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "상비약",
+    "japanese": "常備薬",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "여권",
+    "japanese": "パスポート",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "가지고 가다",
+    "japanese": "持って行く",
+    "section": "第18課",
+    "memo": "動"
+  },
+  {
+    "korean": "토픽",
+    "japanese": "TOPIK",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "피아노",
+    "japanese": "ピアノ",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "기타",
+    "japanese": "ギター",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "치다",
+    "japanese": "弾く，打つ",
+    "section": "第18課",
+    "memo": "動"
+  },
+  {
+    "korean": "스키",
+    "japanese": "スキー",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "스케이트",
+    "japanese": "スケート",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "스노우보드",
+    "japanese": "スノーボード",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "테니스",
+    "japanese": "テニス",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "볼링",
+    "japanese": "ボウリング",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "배드민턴",
+    "japanese": "バドミントン",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "자동차",
+    "japanese": "自動車",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "굿즈",
+    "japanese": "グッズ",
+    "section": "第18課",
+    "memo": "名"
+  },
+  {
+    "korean": "연습하다",
+    "japanese": "練習する",
+    "section": "第19課",
+    "memo": "動"
+  },
+  {
+    "korean": "몸",
+    "japanese": "体",
+    "section": "第19課",
+    "memo": "名"
+  },
+  {
+    "korean": "아프다",
+    "japanese": "具合が悪い",
+    "section": "第19課",
+    "memo": "形"
+  },
+  {
+    "korean": "오시다",
+    "japanese": "来られる",
+    "section": "第19課",
+    "memo": "動"
+  },
+  {
+    "korean": "비싸다",
+    "japanese": "高い",
+    "section": "第19課",
+    "memo": "形"
+  },
+  {
+    "korean": "식사하다",
+    "japanese": "食事する",
+    "section": "第19課",
+    "memo": "動"
+  },
+  {
+    "korean": "시작하다",
+    "japanese": "始める",
+    "section": "第19課",
+    "memo": "動"
+  },
+  {
+    "korean": "보시다",
+    "japanese": "ご覧になる",
+    "section": "第19課",
+    "memo": "動"
+  },
+  {
+    "korean": "읽으시다",
+    "japanese": "お読みになる",
+    "section": "第19課",
+    "memo": "動"
+  },
+  {
+    "korean": "도착하다",
+    "japanese": "到着する",
+    "section": "第19課",
+    "memo": "動"
+  },
+  {
+    "korean": "천천히",
+    "japanese": "ゆっくり",
+    "section": "第19課",
+    "memo": "副"
+  },
+  {
+    "korean": "잘하다",
+    "japanese": "うまくできる",
+    "section": "第19課",
+    "memo": "動"
+  },
+  {
+    "korean": "슬슬",
+    "japanese": "そろそろ",
+    "section": "第19課",
+    "memo": "副"
+  },
+  {
+    "korean": "출발하다",
+    "japanese": "出発する",
+    "section": "第19課",
+    "memo": "動"
+  },
+  {
+    "korean": "끝나다",
+    "japanese": "終わる",
+    "section": "第19課",
+    "memo": "動"
+  },
+  {
+    "korean": "더",
+    "japanese": "もっと",
+    "section": "第19課",
+    "memo": "副"
+  },
+  {
+    "korean": "덕분에",
+    "japanese": "お陰様で",
+    "section": "第19課",
+    "memo": ""
+  },
+  {
+    "korean": "양념",
+    "japanese": "味付け",
+    "section": "第19課",
+    "memo": "名"
+  },
+  {
+    "korean": "나가다",
+    "japanese": "出る，出掛ける",
+    "section": "第19課",
+    "memo": "動"
+  },
+  {
+    "korean": "교시",
+    "japanese": "時限",
+    "section": "第19課",
+    "memo": "名"
+  },
+  {
+    "korean": "문자",
+    "japanese": "文字, テキスト",
+    "section": "第19課",
+    "memo": "名"
+  },
+  {
+    "korean": "인기",
+    "japanese": "人気",
+    "section": "第19課",
+    "memo": "名"
+  },
+  {
+    "korean": "잘생기다",
+    "japanese": "ハンサムだ, 格好いい",
+    "section": "第19課",
+    "memo": ""
+  },
+  {
+    "korean": "말이 많다",
+    "japanese": "おしゃべりだ",
+    "section": "第19課",
+    "memo": ""
+  },
+  {
+    "korean": "공원",
+    "japanese": "公園",
+    "section": "第19, 21課",
+    "memo": "名"
+  },
+  {
+    "korean": "산책하다",
+    "japanese": "散歩する",
+    "section": "第19課",
+    "memo": "動"
+  },
+  {
+    "korean": "행복하다",
+    "japanese": "幸せだ",
+    "section": "第19課",
+    "memo": ""
+  },
+  {
+    "korean": "시내",
+    "japanese": "中心街",
+    "section": "第19課",
+    "memo": "名"
+  },
+  {
+    "korean": "설명하다",
+    "japanese": "説明する",
+    "section": "第20課",
+    "memo": "動"
+  },
+  {
+    "korean": "요리하다",
+    "japanese": "料理する",
+    "section": "第20課",
+    "memo": "動"
+  },
+  {
+    "korean": "이야기하다",
+    "japanese": "話す",
+    "section": "第20課",
+    "memo": "動"
+  },
+  {
+    "korean": "잠들다",
+    "japanese": "寝入る",
+    "section": "第20課",
+    "memo": ""
+  },
+  {
+    "korean": "지키다",
+    "japanese": "守る",
+    "section": "第20課",
+    "memo": ""
+  },
+  {
+    "korean": "응원하다",
+    "japanese": "応援する",
+    "section": "第20課",
+    "memo": ""
+  },
+  {
+    "korean": "창문",
+    "japanese": "窓",
+    "section": "第20課",
+    "memo": ""
+  },
+  {
+    "korean": "열다",
+    "japanese": "開ける",
+    "section": "第20課",
+    "memo": ""
+  },
+  {
+    "korean": "순두부",
+    "japanese": "スンドゥブ",
+    "section": "第20課",
+    "memo": ""
+  },
+  {
+    "korean": "싸다",
+    "japanese": "安い",
+    "section": "第20課",
+    "memo": ""
+  },
+  {
+    "korean": "길다",
+    "japanese": "長い",
+    "section": "第20課",
+    "memo": ""
+  },
+  {
+    "korean": "오래",
+    "japanese": "長い間",
+    "section": "第20課",
+    "memo": "副"
+  },
+  {
+    "korean": "짐",
+    "japanese": "荷物",
+    "section": "第20課",
+    "memo": "名"
+  },
+  {
+    "korean": "잘하시다",
+    "japanese": "お上手だ",
+    "section": "第20課",
+    "memo": ""
+  },
+  {
+    "korean": "학기",
+    "japanese": "学期",
+    "section": "第20課",
+    "memo": "名"
+  },
+  {
+    "korean": "부딪치다",
+    "japanese": "ぶつかる",
+    "section": "第20課",
+    "memo": "動"
+  },
+  {
+    "korean": "밖에",
+    "japanese": "～しか",
+    "section": "第20課",
+    "memo": "助"
+  },
+  {
+    "korean": "조심하다",
+    "japanese": "気を付ける",
+    "section": "第20課",
+    "memo": "動"
+  },
+  {
+    "korean": "남다",
+    "japanese": "残る",
+    "section": "第20課",
+    "memo": "動"
+  },
+  {
+    "korean": "다치다",
+    "japanese": "怪我する",
+    "section": "第20課",
+    "memo": "動"
+  },
+  {
+    "korean": "지내다",
+    "japanese": "過ごす",
+    "section": "第20課",
+    "memo": "動"
+  },
+  {
+    "korean": "다행이다",
+    "japanese": "幸いだ",
+    "section": "第20課",
+    "memo": "形"
+  },
+  {
+    "korean": "벌써",
+    "japanese": "もう，早くも，すでに",
+    "section": "第20課",
+    "memo": "副"
+  },
+  {
+    "korean": "방금",
+    "japanese": "ただいま，今",
+    "section": "第20課",
+    "memo": "副"
+  },
+  {
+    "korean": "금방",
+    "japanese": "今さっき，たった今",
+    "section": "第20課",
+    "memo": "副"
+  },
+  {
+    "korean": "죄송하다",
+    "japanese": "申し訳ない",
+    "section": "第20課",
+    "memo": "形"
+  },
+  {
+    "korean": "생기다",
+    "japanese": "できる",
+    "section": "第20課",
+    "memo": "動"
+  },
+  {
+    "korean": "배가 부르다",
+    "japanese": "お腹がいっぱいだ",
+    "section": "第20課",
+    "memo": "形"
+  },
+  {
+    "korean": "사고",
+    "japanese": "事故",
+    "section": "第20課",
+    "memo": "名"
+  },
+  {
+    "korean": "준비",
+    "japanese": "準備",
+    "section": "第20課",
+    "memo": "名"
+  },
+  {
+    "korean": "문자를 하다",
+    "japanese": "テキストのやり取りをする，メッセージを送る",
+    "section": "第20課",
+    "memo": "動"
+  },
+  {
+    "korean": "잠이 오다",
+    "japanese": "眠い",
+    "section": "第20課",
+    "memo": "名"
+  },
+  {
+    "korean": "술집",
+    "japanese": "飲み屋",
+    "section": "第20課",
+    "memo": "名"
+  },
+  {
+    "korean": "가족",
+    "japanese": "家族",
+    "section": "第20, 21課",
+    "memo": "名"
+  },
+  {
+    "korean": "라디오",
+    "japanese": "ラジオ",
+    "section": "第20課",
+    "memo": "名"
+  },
+  {
+    "korean": "청소",
+    "japanese": "掃除",
+    "section": "第20課",
+    "memo": "名"
+  },
+  {
+    "korean": "빨래",
+    "japanese": "洗濯",
+    "section": "第20課",
+    "memo": "名"
+  },
+  {
+    "korean": "신문",
+    "japanese": "新聞",
+    "section": "第20課",
+    "memo": "名"
+  },
+  {
+    "korean": "유학",
+    "japanese": "留学",
+    "section": "第20課",
+    "memo": "名"
+  },
+  {
+    "korean": "주고 받다",
+    "japanese": "やり取りする",
+    "section": "第20課",
+    "memo": "動"
+  },
+  {
+    "korean": "결혼하다",
+    "japanese": "結婚する",
+    "section": "第20課",
+    "memo": "動"
+  },
+  {
+    "korean": "공휴일",
+    "japanese": "祝日",
+    "section": "第20課",
+    "memo": "名"
+  },
+  {
+    "korean": "작다",
+    "japanese": "小さい",
+    "section": "第21課",
+    "memo": "形"
+  },
+  {
+    "korean": "시작하다",
+    "japanese": "始まる",
+    "section": "第21課",
+    "memo": "動"
+  },
+  {
+    "korean": "쉽다",
+    "japanese": "簡単だ，易しい",
+    "section": "第21課",
+    "memo": "形"
+  },
+  {
+    "korean": "안되다",
+    "japanese": "だめだ",
+    "section": "第21課",
+    "memo": ""
+  },
+  {
+    "korean": "마음에 들다",
+    "japanese": "気に入る",
+    "section": "第21課",
+    "memo": "慣用句"
+  },
+  {
+    "korean": "말씀하시다",
+    "japanese": "おっしゃる",
+    "section": "第21課",
+    "memo": ""
+  },
+  {
+    "korean": "연락처",
+    "japanese": "連絡先",
+    "section": "第21課",
+    "memo": "名"
+  },
+  {
+    "korean": "가르쳐 주시다",
+    "japanese": "教えてくださる",
+    "section": "第21課",
+    "memo": ""
+  },
+  {
+    "korean": "기회가 생기다",
+    "japanese": "チャンスができる",
+    "section": "第21課",
+    "memo": "慣用句"
+  },
+  {
+    "korean": "연락을 주다",
+    "japanese": "連絡をくれる",
+    "section": "第21課",
+    "memo": ""
+  },
+  {
+    "korean": "바쁘시다",
+    "japanese": "お忙しい",
+    "section": "第21課",
+    "memo": "動"
+  },
+  {
+    "korean": "짓다",
+    "japanese": "建てる, 作る, つける",
+    "section": "第21課",
+    "memo": "動"
+  },
+  {
+    "korean": "낫다",
+    "japanese": "治る",
+    "section": "第21課",
+    "memo": "動"
+  },
+  {
+    "korean": "낫다",
+    "japanese": "ましだ",
+    "section": "第21課",
+    "memo": "動"
+  },
+  {
+    "korean": "붓다",
+    "japanese": "注ぐ",
+    "section": "第21課",
+    "memo": "動"
+  },
+  {
+    "korean": "잇다",
+    "japanese": "つなぐ",
+    "section": "第21課",
+    "memo": "動"
+  },
+  {
+    "korean": "그렇다",
+    "japanese": "そうだ",
+    "section": "第21課",
+    "memo": "形"
+  },
+  {
+    "korean": "이렇다",
+    "japanese": "こうだ",
+    "section": "第21課",
+    "memo": "形"
+  },
+  {
+    "korean": "저렇다",
+    "japanese": "ああだ",
+    "section": "第21課",
+    "memo": "形"
+  },
+  {
+    "korean": "어떻다",
+    "japanese": "どうだ",
+    "section": "第21課",
+    "memo": "形"
+  },
+  {
+    "korean": "까맣다",
+    "japanese": "黒い",
+    "section": "第21課",
+    "memo": "形"
+  },
+  {
+    "korean": "하얗다",
+    "japanese": "白い",
+    "section": "第21課",
+    "memo": "形"
+  },
+  {
+    "korean": "빨갛다",
+    "japanese": "赤い",
+    "section": "第21課",
+    "memo": "形"
+  },
+  {
+    "korean": "파랗다",
+    "japanese": "青い",
+    "section": "第21課",
+    "memo": "形"
+  },
+  {
+    "korean": "노랗다",
+    "japanese": "黄色い",
+    "section": "第21課",
+    "memo": "形"
+  },
+  {
+    "korean": "동그랗다",
+    "japanese": "丸い",
+    "section": "第21課",
+    "memo": "形"
+  },
+  {
+    "korean": "벗다",
+    "japanese": "脱ぐ",
+    "section": "第21課",
+    "memo": "動"
+  },
+  {
+    "korean": "빼앗다",
+    "japanese": "奪う",
+    "section": "第21課",
+    "memo": "動"
+  },
+  {
+    "korean": "씻다",
+    "japanese": "洗う",
+    "section": "第21課",
+    "memo": "動"
+  },
+  {
+    "korean": "낳다",
+    "japanese": "生む",
+    "section": "第21課",
+    "memo": "動"
+  },
+  {
+    "korean": "넣다",
+    "japanese": "入れる",
+    "section": "第21課",
+    "memo": "動"
+  },
+  {
+    "korean": "놓다",
+    "japanese": "置く",
+    "section": "第21課",
+    "memo": "動"
+  },
+  {
+    "korean": "집을 짓다",
+    "japanese": "家を建てる",
+    "section": "第21課",
+    "memo": "慣用句"
+  },
+  {
+    "korean": "이름을 짓다",
+    "japanese": "名前を付ける",
+    "section": "第21課",
+    "memo": "慣用句"
+  },
+  {
+    "korean": "밥을 짓다",
+    "japanese": "ご飯を炊く",
+    "section": "第21課",
+    "memo": "慣用句"
+  },
+  {
+    "korean": "약을 짓다",
+    "japanese": "薬を調合する",
+    "section": "第21課",
+    "memo": "慣用句"
+  },
+  {
+    "korean": "긋다",
+    "japanese": "線を引く",
+    "section": "第21課",
+    "memo": "動"
+  },
+  {
+    "korean": "비교하다",
+    "japanese": "比べる",
+    "section": "第21課",
+    "memo": "動"
+  },
+  {
+    "korean": "길",
+    "japanese": "道, 街",
+    "section": "第21課",
+    "memo": "名"
+  },
+  {
+    "korean": "패딩",
+    "japanese": "ダウンコート",
+    "section": "第21課",
+    "memo": "名"
+  },
+  {
+    "korean": "추위",
+    "japanese": "寒さ",
+    "section": "第21課",
+    "memo": "名"
+  },
+  {
+    "korean": "이해하다",
+    "japanese": "わかる, 理解する",
+    "section": "第21課",
+    "memo": "動"
+  },
+  {
+    "korean": "갔다 오다",
+    "japanese": "行って来る",
+    "section": "第21課",
+    "memo": ""
+  },
+  {
+    "korean": "좋겠다",
+    "japanese": "～たらいいな",
+    "section": "第21課",
+    "memo": ""
+  },
+  {
+    "korean": "초대하다",
+    "japanese": "招待する",
+    "section": "第21課",
+    "memo": "動"
+  },
+  {
+    "korean": "부모님",
+    "japanese": "両親",
+    "section": "第21課",
+    "memo": "名"
+  },
+  {
+    "korean": "온천",
+    "japanese": "温泉",
+    "section": "第21課",
+    "memo": "名"
+  },
+  {
+    "korean": "도시락",
+    "japanese": "お弁当",
+    "section": "第21課",
+    "memo": "名"
+  },
+  {
+    "korean": "에어컨",
+    "japanese": "エアコン",
+    "section": "第21課",
+    "memo": "名"
+  },
+  {
+    "korean": "휴가",
+    "japanese": "休暇",
+    "section": "第21課",
+    "memo": "名"
+  },
+  {
+    "korean": "참다",
+    "japanese": "我慢する",
+    "section": "第21課",
+    "memo": "動"
+  },
+  {
+    "korean": "모임",
+    "japanese": "集まり",
+    "section": "第21課",
+    "memo": "名"
+  },
+  {
+    "korean": "까만색",
+    "japanese": "黒色",
+    "section": "第21課",
+    "memo": "名"
+  },
+  {
+    "korean": "하얀색",
+    "japanese": "白色",
+    "section": "第21課",
+    "memo": "名"
+  },
+  {
+    "korean": "빨간색",
+    "japanese": "赤色",
+    "section": "第21課",
+    "memo": "名"
+  },
+  {
+    "korean": "노란색",
+    "japanese": "黄色",
+    "section": "第21課",
+    "memo": "名"
+  },
+  {
+    "korean": "파란색",
+    "japanese": "青色",
+    "section": "第21課",
+    "memo": "名"
+  },
+  {
+    "korean": "키가 크다",
+    "japanese": "背が高い",
+    "section": "第22課",
+    "memo": ""
+  },
+  {
+    "korean": "생각",
+    "japanese": "思う，考え，思い",
+    "section": "第22課",
+    "memo": "名"
+  },
+  {
+    "korean": "올해 여름",
+    "japanese": "今年の夏",
+    "section": "第22課",
+    "memo": ""
+  },
+  {
+    "korean": "더 낫다",
+    "japanese": "もっとましだ",
+    "section": "第22課",
+    "memo": ""
+  },
+  {
+    "korean": "사 먹는 것",
+    "japanese": "買って食べること",
+    "section": "第22課",
+    "memo": ""
+  },
+  {
+    "korean": "해 먹는 것",
+    "japanese": "作って食べること",
+    "section": "第22課",
+    "memo": ""
+  },
+  {
+    "korean": "한 번 만나다",
+    "japanese": "一度会う",
+    "section": "第22課",
+    "memo": ""
+  },
+  {
+    "korean": "서울",
+    "japanese": "ソウル",
+    "section": "第22課",
+    "memo": "名"
+  },
+  {
+    "korean": "직접",
+    "japanese": "直接",
+    "section": "第22課",
+    "memo": "名"
+  },
+  {
+    "korean": "열다",
+    "japanese": "開ける",
+    "section": "第22課",
+    "memo": "動"
+  },
+  {
+    "korean": "낫다",
+    "japanese": "治る",
+    "section": "第22課",
+    "memo": "動"
+  },
+  {
+    "korean": "공부",
+    "japanese": "勉強",
+    "section": "第22課",
+    "memo": "名"
+  },
+  {
+    "korean": "시작하다",
+    "japanese": "始める",
+    "section": "第22課",
+    "memo": ""
+  },
+  {
+    "korean": "문을 닫다",
+    "japanese": "閉店する",
+    "section": "第22課",
+    "memo": ""
+  },
+  {
+    "korean": "오래되다",
+    "japanese": "長くなる，古くなる",
+    "section": "第22課",
+    "memo": ""
+  },
+  {
+    "korean": "몇 달",
+    "japanese": "何ヶ月か",
+    "section": "第22課",
+    "memo": ""
+  },
+  {
+    "korean": "얼마 안 되다",
+    "japanese": "あまり経っていない",
+    "section": "第22課",
+    "memo": "表現"
+  },
+  {
+    "korean": "꽤",
+    "japanese": "かなり",
+    "section": "第22課",
+    "memo": "副"
+  },
+  {
+    "korean": "덜",
+    "japanese": "控えめに",
+    "section": "第22課",
+    "memo": "副"
+  },
+  {
+    "korean": "맵게",
+    "japanese": "辛く",
+    "section": "第22課",
+    "memo": "副"
+  },
+  {
+    "korean": "목",
+    "japanese": "のど，首",
+    "section": "第22課",
+    "memo": "名"
+  },
+  {
+    "korean": "-(이)나",
+    "japanese": "～とか",
+    "section": "第22課",
+    "memo": ""
+  },
+  {
+    "korean": "다음에",
+    "japanese": "今度，次回に",
+    "section": "第22課",
+    "memo": "副"
+  },
+  {
+    "korean": "이서",
+    "japanese": "～で（人数）",
+    "section": "第22課",
+    "memo": ""
+  },
+  {
+    "korean": "셋이서",
+    "japanese": "3人で",
+    "section": "第22課",
+    "memo": "副"
+  },
+  {
+    "korean": "혼자서",
+    "japanese": "ひとり（で）",
+    "section": "第22課",
+    "memo": "副"
+  },
+  {
+    "korean": "둘이서",
+    "japanese": "2人で",
+    "section": "第22課",
+    "memo": "副"
+  },
+  {
+    "korean": "유명하다",
+    "japanese": "有名だ",
+    "section": "第22課",
+    "memo": "形"
+  },
+  {
+    "korean": "병원",
+    "japanese": "病院",
+    "section": "第22課",
+    "memo": "名"
+  },
+  {
+    "korean": "입원하다",
+    "japanese": "入院する",
+    "section": "第22課",
+    "memo": "動"
+  },
+  {
+    "korean": "가수",
+    "japanese": "歌手",
+    "section": "第22課",
+    "memo": "名"
+  },
+  {
+    "korean": "영화관",
+    "japanese": "映画館",
+    "section": "第22課",
+    "memo": "名"
+  },
+  {
+    "korean": "돈",
+    "japanese": "お金",
+    "section": "第22課",
+    "memo": "名"
+  },
+  {
+    "korean": "남동생",
+    "japanese": "弟",
+    "section": "第22課",
+    "memo": "名"
+  },
+  {
+    "korean": "가게",
+    "japanese": "店",
+    "section": "第22課",
+    "memo": "名"
+  },
+  {
+    "korean": "사인",
+    "japanese": "サイン",
+    "section": "第22課",
+    "memo": "名"
+  }
+];
+ 
+    function searchInList(list, query) {
+        const qLower = query.toLowerCase();
+        const startsWith = [];
+        const contains = [];
+
+        list.forEach(item => {
+            // korean(青) と japanese(黒) の両方を検索対象にする
+            const wLower = item.korean.toLowerCase();
+            const mLower = item.japanese.toLowerCase();
+                       
+            // if (wLower.startsWith(qLower) || mLower.startsWith(qLower)) {
+            if (wLower.startsWith(qLower) || mLower.startsWith(qLower) || hLower.startsWith(qLower)) {
+                startsWith.push(item);
+            // } else if (wLower.includes(qLower) || mLower.includes(qLower)) {
+            } else if (wLower.includes(qLower) || mLower.includes(qLower) || hLower.includes(qLower)) {
+                contains.push(item);
+            }
+        });
+        return [...startsWith, ...contains];
+    }
+
+    function highlight(text, query, className) {
+  if (!query) return text;
+   const safeQuery = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const regex = new RegExp(`(${query})`, "gi");
+  return text.replace(regex, `<span class="${className}">$1</span>`);
+}
+
+function search() {
+  const query = document.getElementById("searchInput").value.trim().toLowerCase();
+  const results = document.getElementById("results");
+
+  if (!query) {
+    results.innerHTML = "";
+    return;
+  }
+
+  const filtered = dictionary.filter(item =>
+    item.korean.toLowerCase().includes(query) ||
+    item.japanese.toLowerCase().includes(query)
+  );
+
+  results.innerHTML = filtered.map(item => {
+    const korean = highlight(item.korean, query, "highlight-kr");
+    const japanese = highlight(item.japanese, query, "highlight-jp");
+
+    return `
+      <div class="result-item">
+        <span class="korean">${korean}</span>
+        <span class="japanese">${japanese}</span>
+        <span class="memo">
+          📘 ${item.section}
+          ${item.memo ? `｜${item.memo}` : ""}
+        </span>
+      </div>
+    `;
+  }).join("");
+}
+</script>
+</body>
+</html>
